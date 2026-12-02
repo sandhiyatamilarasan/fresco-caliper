@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fresco Caliper</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Fresco Caliper</h1>
+<div id="hud"><span id="lvl"></span><span id="score"></span><span id="lives"></span><span id="goal"></span></div>
+<canvas id="c" width="800" height="440"></canvas>
+<div id="note"></div>
+<div id="ctl">
+  <div class="row">
+    <button id="bClose">&#9664; Close</button>
+    <button id="bOpen">Open &#9654;</button>
+    <button id="bMode">Mode: Fine</button>
+  </div>
+  <div class="row" id="bins">
+    <button data-b="0"></button><button data-b="1"></button><button data-b="2"></button><button data-b="3"></button>
+  </div>
+  <button id="start">Start Game</button>
+</div>
+<p class="help">Keys: &larr; close, &rarr; open, hold Shift = coarse (fast but loud), 1-4 = sort into bin. Adjust while plaster is WET (quiet). Never be loud when the sentry is in the yellow zone!</p>
+<script src="script.js"></script>
+</body>
+</html>
