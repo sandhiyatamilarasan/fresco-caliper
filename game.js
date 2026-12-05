@@ -29,6 +29,7 @@ const BIN_Y = 392;
 const REJECT_X = 870;
 const HIGH_SCORE_KEY = "fresco_caliper_high_score";
 const LEVEL3_UNLOCK_KEY = "fresco_caliper_level3_unlocked";
+const LEVEL4_UNLOCK_KEY = "fresco_caliper_level4_unlocked";
 
 // Warm Renaissance tile colors matching width tiers
 const TILE_COLORS = [
@@ -830,8 +831,11 @@ class Game {
     this.screenLevel2Complete = document.getElementById("screen-level2-complete");
     this.screenLevel3Instructions = document.getElementById("screen-level3-instructions");
     this.screenLevel3Complete = document.getElementById("screen-level3-complete");
+    this.screenLevel4Instructions = document.getElementById("screen-level4-instructions");
+    this.screenLevel4Complete = document.getElementById("screen-level4-complete");
     this.screenGameOver = document.getElementById("screen-game-over");
     this.btnLevel3Unlocked = document.getElementById("btn-level3-unlocked");
+    this.btnLevel4Unlocked = document.getElementById("btn-level4-unlocked");
 
     this.elGatePills = document.getElementById("gate-pills");
     this.elCtrlMin = document.getElementById("ctrl-min-val");
@@ -847,12 +851,14 @@ class Game {
     this.sfx = new SoundFX();
 
     // Game state
-    this.state = "start"; // "start" | "playing" | "paused" | "levelComplete" | "level3Instructions" | "gameOver"
+    this.state = "start"; // "start" | "playing" | "paused" | "levelComplete" | "level3Instructions" | "level4Instructions" | "gameOver"
     this.level = 1;
     this.score = 0;
     this.highScore = this.loadHighScore();
     this.level3Unlocked = this.loadLevel3Unlocked();
     this.level3InstructionsSource = "title";
+    this.level4Unlocked = this.loadLevel4Unlocked();
+    this.level4InstructionsSource = "title";
     this.timeLeft = LEVEL_DURATION;
     this.sortedCount = 0;
 
@@ -881,11 +887,16 @@ class Game {
     this.level3TotalParts = 0;
     this.level3ExitReady = false;
     this.level3ExitTimer = 0;
+    this.level4PartQueue = [];
+    this.level4TotalParts = 0;
+    this.level4ExitReady = false;
+    this.level4ExitTimer = 0;
 
     this.setupHighDPICanvas();
     this.bindEvents();
     this.setupLevel(1, true);
     this.updateLevel3UnlockButton();
+    this.updateLevel4UnlockButton();
     this.updateHUD();
 
     requestAnimationFrame((ts) => this.loop(ts));
@@ -920,8 +931,28 @@ class Game {
     }
   }
 
+  loadLevel4Unlocked() {
+    try {
+      return localStorage.getItem(LEVEL4_UNLOCK_KEY) === "true";
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  saveLevel4Unlock() {
+    try {
+      localStorage.setItem(LEVEL4_UNLOCK_KEY, "true");
+    } catch (_err) {
+      // Keep the current-session unlock if storage is unavailable.
+    }
+  }
+
   updateLevel3UnlockButton() {
     this.btnLevel3Unlocked.hidden = !this.level3Unlocked;
+  }
+
+  updateLevel4UnlockButton() {
+    this.btnLevel4Unlocked.hidden = !this.level4Unlocked;
   }
 
   /**
@@ -975,6 +1006,8 @@ class Game {
       this.sfx.ensureContext();
       if (this.level === 3) {
         this.startLevelThree(true);
+      } else if (this.level === 4) {
+        this.startLevelFour(true, !this.level4Unlocked);
       } else {
         this.startNewGame();
       }
@@ -1000,6 +1033,13 @@ class Game {
     this.btnLevel3Unlocked.addEventListener("click", () => {
       this.showLevel3Instructions("title");
     });
+    this.btnLevel4Unlocked.addEventListener("click", () => {
+      this.showLevel4Instructions("title");
+    });
+    document.getElementById("btn-test-level4").addEventListener("click", () => {
+      this.sfx.ensureContext();
+      this.startLevelFour(true, true);
+    });
     document.getElementById("btn-level3-start").addEventListener("click", () => {
       this.sfx.ensureContext();
       this.startLevelThree();
@@ -1012,6 +1052,23 @@ class Game {
       this.startLevelThree(true);
     });
     document.getElementById("btn-level3-title").addEventListener("click", () => {
+      this.returnToTitle();
+    });
+    document.getElementById("btn-level4-instructions").addEventListener("click", () => {
+      this.showLevel4Instructions("level3Complete");
+    });
+    document.getElementById("btn-level4-back").addEventListener("click", () => {
+      this.backFromLevel4Instructions();
+    });
+    document.getElementById("btn-level4-start").addEventListener("click", () => {
+      this.sfx.ensureContext();
+      this.startLevelFour();
+    });
+    document.getElementById("btn-level4-replay").addEventListener("click", () => {
+      this.sfx.ensureContext();
+      this.startLevelFour(true);
+    });
+    document.getElementById("btn-level4-title").addEventListener("click", () => {
       this.returnToTitle();
     });
 
@@ -1040,13 +1097,19 @@ class Game {
       const x = ((e.clientX - rect.left) / rect.width) * LOGICAL_WIDTH;
       const y = ((e.clientY - rect.top) / rect.height) * LOGICAL_HEIGHT;
 
-      if ((this.level === 2 || this.level === 3) && x >= 890 && y >= 315 && y <= 450) {
-        const exitReady = this.level === 2 ? this.level2ExitReady : this.level3ExitReady;
+      if ((this.level === 2 || this.level === 3 || this.level === 4) && x >= 890 && y >= 315 && y <= 450) {
+        const exitReady = this.level === 2
+          ? this.level2ExitReady
+          : this.level === 3
+            ? this.level3ExitReady
+            : this.level4ExitReady;
         if (exitReady) {
           if (this.level === 2) {
             this.triggerLevel2Complete();
-          } else {
+          } else if (this.level === 3) {
             this.triggerLevel3Complete();
+          } else {
+            this.triggerLevel4Complete();
           }
         } else {
           this.addFloatingText(921, 330, "SORT ALL MOSAICS FIRST", "#b85233");
@@ -1069,6 +1132,11 @@ class Game {
           e.preventDefault();
           this.helpDialog.close();
         }
+        return;
+      }
+      if (this.state === "start" && (e.key === "4" || e.code === "Numpad4")) {
+        e.preventDefault();
+        this.startLevelFour(true, true);
         return;
       }
       if (e.key === "p" || e.key === "P" || e.key === "Escape") {
@@ -1176,6 +1244,34 @@ class Game {
     this.updateHUD();
   }
 
+  showLevel4Instructions(source) {
+    if (!this.level4Unlocked) return;
+    this.level4InstructionsSource = source;
+    this.state = "level4Instructions";
+    this.hideAllOverlays();
+    this.screenLevel4Instructions.classList.remove("hidden");
+  }
+
+  backFromLevel4Instructions() {
+    if (this.level4InstructionsSource === "level3Complete") {
+      this.state = "levelComplete";
+      this.screenLevel3Complete.classList.remove("hidden");
+      return;
+    }
+    this.returnToTitle();
+  }
+
+  startLevelFour(resetScore = false, bypassUnlock = false) {
+    if (!this.level4Unlocked && !bypassUnlock) return;
+    if (resetScore) this.score = 0;
+    this.sortedCount = 0;
+    this.setupLevel(4, false);
+    this.state = "playing";
+    this.hideAllOverlays();
+    this.spawnTile();
+    this.updateHUD();
+  }
+
   returnToTitle() {
     this.score = 0;
     this.sortedCount = 0;
@@ -1192,6 +1288,8 @@ class Game {
     this.screenLevel2Complete.classList.add("hidden");
     this.screenLevel3Instructions.classList.add("hidden");
     this.screenLevel3Complete.classList.add("hidden");
+    this.screenLevel4Instructions.classList.add("hidden");
+    this.screenLevel4Complete.classList.add("hidden");
     this.screenGameOver.classList.add("hidden");
   }
 
@@ -1205,6 +1303,8 @@ class Game {
         ? "Renaissance Dome Workshop"
         : levelNum === 3
           ? "Upper Dome Master Scaffold"
+          : levelNum === 4
+            ? "Lantern Crown Precision Scaffold"
           : "Dome Scaffold Workshop";
     this.timeLeft = LEVEL_DURATION;
     if (resetNoise) {
@@ -1225,6 +1325,10 @@ class Game {
     this.level3TotalParts = 0;
     this.level3ExitReady = false;
     this.level3ExitTimer = 0;
+    this.level4PartQueue = [];
+    this.level4TotalParts = 0;
+    this.level4ExitReady = false;
+    this.level4ExitTimer = 0;
 
     // Difficulty scaling by level
     const gateCount = levelNum === 1 ? 3 : 4;
@@ -1245,15 +1349,20 @@ class Game {
       // Start calipers slightly off-target so the player must calibrate right away
       const startMin = levelNum === 3
         ? i % 2 === 0 ? target.min : target.min - 1
-        : clamp(target.min + (i % 2 === 0 ? 1 : -1), MIN_TILE_MM, MAX_TILE_MM - 2);
+        : levelNum === 4
+          ? Math.max(MIN_TILE_MM, target.min - 1)
+          : clamp(target.min + (i % 2 === 0 ? 1 : -1), MIN_TILE_MM, MAX_TILE_MM - 2);
       const startMax = levelNum === 3
         ? i % 2 === 0 ? target.max + 1 : target.max
-        : clamp(target.max + (i % 2 === 0 ? -1 : 1), startMin + 1, MAX_TILE_MM);
+        : levelNum === 4
+          ? Math.min(MAX_TILE_MM, target.max + 1)
+          : clamp(target.max + (i % 2 === 0 ? -1 : 1), startMin + 1, MAX_TILE_MM);
 
-      this.calipers.push(new Caliper(i, gateXPositions[i], startMin, startMax, levelNum === 3));
+      this.calipers.push(new Caliper(i, gateXPositions[i], startMin, startMax, levelNum >= 3));
       const bin = new Bin(gateXPositions[i], target.min, target.max, false);
       if (levelNum === 2) bin.quota = 2;
       if (levelNum === 3) bin.quota = 3;
+      if (levelNum === 4) bin.quota = 4;
       this.bins.push(bin);
     }
 
@@ -1290,6 +1399,15 @@ class Game {
       this.level3TotalParts = this.level3PartQueue.length;
     }
 
+    if (levelNum === 4) {
+      for (let round = 0; round < 4; round++) {
+        for (const bin of this.bins) {
+          this.level4PartQueue.push(bin.targetMin);
+        }
+      }
+      this.level4TotalParts = this.level4PartQueue.length;
+    }
+
     this.rebuildGatePills();
   }
 
@@ -1323,7 +1441,15 @@ class Game {
         { min: 14, max: 15 }
       ];
     }
-    // Level 3+: Narrow tolerances (2-3 mm spans)
+    if (levelNum === 4 && count === 4) {
+      return [
+        { min: 8, max: 8 },
+        { min: 9, max: 9 },
+        { min: 10, max: 10 },
+        { min: 11, max: 11 }
+      ];
+    }
+    // Higher levels: Narrow tolerances (2-3 mm spans)
     return [
       { min: 8, max: 9 },
       { min: 11, max: 13 },
@@ -1422,7 +1548,7 @@ class Game {
     const changed = gate.adjust(bound, delta);
     if (!changed) return;
 
-    const nearSentry = this.level === 3
+    const nearSentry = this.level >= 3
       ? this.applyGateNoise(gate, 40, 8)
       : this.applyGateNoise(gate, 22, 5);
     this.sfx.clink(nearSentry);
@@ -1451,7 +1577,7 @@ class Game {
     this.score -= REWET_COST;
     this.sfx.splash();
     this.addFloatingText(gate.x, gate.y + 54, `-${REWET_COST} Re-wet`, "#4f867a");
-    if (this.level === 3) {
+    if (this.level >= 3) {
       this.applyGateNoise(gate, 55, 16);
     } else {
       this.applyGateNoise(gate, 32, 12);
@@ -1509,6 +1635,12 @@ class Game {
       return;
     }
 
+    if (this.level === 4) {
+      if (this.level4ExitReady || this.level4PartQueue.length === 0) return;
+      this.tiles.push(new Tile(this.level4PartQueue.shift(), this.tileSpeed));
+      return;
+    }
+
     const validWidths = [];
     for (const bin of this.bins) {
       for (let w = bin.targetMin; w <= bin.targetMax; w++) {
@@ -1544,6 +1676,11 @@ class Game {
       document.getElementById("gameover-reason").textContent = unsortedParts
         ? "The shift ended with mosaic parts still unsorted."
         : "Every part was sorted, but the master scaffold exit was not reached in time.";
+    } else if (this.level === 4 && isTimeout) {
+      const unsortedParts = this.sortedCount < this.level4TotalParts;
+      document.getElementById("gameover-reason").textContent = unsortedParts
+        ? "The shift ended with mosaic parts still unsorted."
+        : "Every part was sorted, but the lantern crown exit was not reached in time.";
     } else {
       document.getElementById("gameover-reason").textContent =
         "Noise reached 100% on the scaffold walkway.";
@@ -1553,7 +1690,7 @@ class Game {
     document.getElementById("gameover-high-score").textContent = String(this.highScore);
     document.getElementById("gameover-level").textContent = String(this.level);
     document.getElementById("btn-restart").textContent =
-      this.level === 3 ? "Retry Level 3" : "Restart Shift";
+      this.level === 3 ? "Retry Level 3" : this.level === 4 ? "Retry Level 4" : "Restart Shift";
     this.screenGameOver.classList.remove("hidden");
   }
 
@@ -1589,6 +1726,9 @@ class Game {
 
   triggerLevel3Complete() {
     this.state = "levelComplete";
+    this.level4Unlocked = true;
+    this.saveLevel4Unlock();
+    this.updateLevel4UnlockButton();
     this.sfx.sortGood();
     this.saveHighScore();
     this.updateHUD();
@@ -1598,6 +1738,19 @@ class Game {
     document.getElementById("level3-complete-sorted").textContent =
       `${this.sortedCount}/${this.level3TotalParts}`;
     this.screenLevel3Complete.classList.remove("hidden");
+  }
+
+  triggerLevel4Complete() {
+    this.state = "levelComplete";
+    this.sfx.sortGood();
+    this.saveHighScore();
+    this.updateHUD();
+
+    document.getElementById("level4-complete-score").textContent = String(this.score);
+    document.getElementById("level4-complete-high-score").textContent = String(this.highScore);
+    document.getElementById("level4-complete-sorted").textContent =
+      `${this.sortedCount}/${this.level4TotalParts}`;
+    this.screenLevel4Complete.classList.remove("hidden");
   }
 
   /**
@@ -1646,6 +1799,12 @@ class Game {
           unsortedParts ? "Unsorted mosaics remain on the scaffold." : "The master exit was not reached in time.",
           true
         );
+      } else if (this.level === 4) {
+        const unsortedParts = this.sortedCount < this.level4TotalParts;
+        this.triggerGameOver(
+          unsortedParts ? "Unsorted mosaics remain on the scaffold." : "The lantern crown exit was not reached in time.",
+          true
+        );
       } else {
         this.triggerLevelComplete();
       }
@@ -1658,6 +1817,11 @@ class Game {
     }
     if (this.level === 3 && this.level3ExitReady) {
       this.level3ExitTimer += dt;
+      this.updateHUD();
+      return;
+    }
+    if (this.level === 4 && this.level4ExitReady) {
+      this.level4ExitTimer += dt;
       this.updateHUD();
       return;
     }
@@ -1719,6 +1883,10 @@ class Game {
               this.level3ExitReady = true;
               this.level3ExitTimer = 0;
               this.addFloatingText(910, 330, "CLICK THE EXIT!", "#d49b35");
+            } else if (this.level === 4 && this.sortedCount >= this.level4TotalParts) {
+              this.level4ExitReady = true;
+              this.level4ExitTimer = 0;
+              this.addFloatingText(910, 330, "CLICK THE EXIT!", "#d49b35");
             } else if (this.level === 1 && result.orderCompleted) {
               const binIdx = this.bins.indexOf(destination);
               if (binIdx !== -1) {
@@ -1731,6 +1899,8 @@ class Game {
               this.level2PartQueue.push(tile.width);
             } else if (this.level === 3) {
               this.level3PartQueue.push(tile.width);
+            } else if (this.level === 4) {
+              this.level4PartQueue.push(tile.width);
             }
           }
           this.saveHighScore();
@@ -1771,6 +1941,8 @@ class Game {
       ? Math.max(0, this.level2TotalParts - this.sortedCount)
       : this.level === 3
         ? Math.max(0, this.level3TotalParts - this.sortedCount)
+        : this.level === 4
+          ? Math.max(0, this.level4TotalParts - this.sortedCount)
         : this.tiles.length;
     this.elPartsLeft.textContent = String(partsLeft);
 
@@ -1797,10 +1969,12 @@ class Game {
     this.elNoiseFill.classList.toggle("noise-high", this.noiseMeter.level > 80);
     this.elNoiseWrap.setAttribute("aria-valuenow", String(noisePct));
 
-    this.elQueuePreview.hidden = this.level !== 3;
-    if (this.level === 3) {
-      const nextParts = this.level3PartQueue.slice(0, 2).map((width) => `${width} mm`);
-      this.elQueuePreviewValue.textContent = this.level3ExitReady
+    this.elQueuePreview.hidden = this.level !== 3 && this.level !== 4;
+    if (this.level === 3 || this.level === 4) {
+      const queue = this.level === 3 ? this.level3PartQueue : this.level4PartQueue;
+      const exitReady = this.level === 3 ? this.level3ExitReady : this.level4ExitReady;
+      const nextParts = queue.slice(0, 2).map((width) => `${width} mm`);
+      this.elQueuePreviewValue.textContent = exitReady
         ? "Exit open"
         : nextParts.length > 0
           ? nextParts.join(" · ")
@@ -1888,7 +2062,7 @@ class Game {
       ctx.fill();
     }
 
-    if (this.level === 2 || this.level === 3) {
+    if (this.level === 2 || this.level === 3 || this.level === 4) {
       this.drawWorkshopExit(ctx);
     }
 
@@ -1909,7 +2083,7 @@ class Game {
   }
 
   drawWorkshopBackground(ctx) {
-    if (this.level === 2 || this.level === 3) {
+    if (this.level === 2 || this.level === 3 || this.level === 4) {
       this.drawDomeWorkshopBackground(ctx);
       return;
     }
@@ -2066,8 +2240,16 @@ class Game {
   }
 
   drawWorkshopExit(ctx) {
-    const exitReady = this.level === 2 ? this.level2ExitReady : this.level3ExitReady;
-    const exitTimer = this.level === 2 ? this.level2ExitTimer : this.level3ExitTimer;
+    const exitReady = this.level === 2
+      ? this.level2ExitReady
+      : this.level === 3
+        ? this.level3ExitReady
+        : this.level4ExitReady;
+    const exitTimer = this.level === 2
+      ? this.level2ExitTimer
+      : this.level === 3
+        ? this.level3ExitTimer
+        : this.level4ExitTimer;
     const glow = exitReady ? 0.42 + Math.sin(exitTimer * 8) * 0.16 : 0.08;
     ctx.save();
     ctx.fillStyle = `rgba(236, 199, 116, ${glow})`;

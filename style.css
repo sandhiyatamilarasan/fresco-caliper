@@ -201,7 +201,8 @@ body {
 }
 
 .queue-preview[hidden],
-.level3-unlock-btn[hidden] {
+.level3-unlock-btn[hidden],
+.level4-unlock-btn[hidden] {
   display: none;
 }
 
@@ -339,6 +340,19 @@ body {
   line-height: 1.45;
   color: var(--ink);
   margin-bottom: 12px;
+}
+
+.test-shortcut-hint {
+  margin: 10px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.test-shortcut-hint code {
+  background: rgba(74, 48, 32, 0.12);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 700;
 }
 
 .how-to-list {

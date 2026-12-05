@@ -112,7 +112,10 @@
           <div class="overlay-actions">
             <button type="button" class="btn btn-primary" id="btn-start">Begin Shift</button>
             <button type="button" class="btn btn-secondary level3-unlock-btn" id="btn-level3-unlocked" hidden>Level 3 Unlocked</button>
+            <button type="button" class="btn btn-secondary level4-unlock-btn" id="btn-level4-unlocked" hidden>Level 4 Unlocked</button>
+            <button type="button" class="btn btn-secondary" id="btn-test-level4">Test Level 4</button>
           </div>
+          <p class="test-shortcut-hint">Level 4 testing: press <code>4</code> on this screen to start directly.</p>
         </div>
       </section>
 
@@ -213,7 +216,54 @@
           </div>
           <div class="overlay-actions">
             <button type="button" class="btn btn-secondary" id="btn-level3-replay">Replay Level 3</button>
+            <button type="button" class="btn btn-secondary" id="btn-level4-instructions">Begin Level 4</button>
             <button type="button" class="btn btn-primary" id="btn-level3-title">Return to Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 4 Instructions -->
+      <section class="overlay hidden" id="screen-level4-instructions" aria-labelledby="level4-instructions-title">
+        <div class="parchment-card">
+          <div class="card-ornament">✦ CUPOLA MASTER CHALLENGE ✦</div>
+          <h2 id="level4-instructions-title">Level 4: The Lantern Crown</h2>
+          <p class="lead">Calibrate sixteen ultra-fine mosaics and reach the exit before the master shift ends.</p>
+          <ul class="how-to-list">
+            <li><strong>Set exact widths:</strong> The four gates each accept one width: 8, 9, 10, or 11 mm.</li>
+            <li><strong>Work quickly:</strong> Parts move faster, and each gate still cycles through 9 seconds wet and 4 seconds locked.</li>
+            <li><strong>Plan ahead:</strong> The HUD previews the next two mosaic widths.</li>
+            <li><strong>Win:</strong> Sort all 16 parts correctly and click the glowing exit. Time out or reach 100% noise to lose.</li>
+          </ul>
+          <div class="overlay-actions">
+            <button type="button" class="btn btn-secondary" id="btn-level4-back">Back</button>
+            <button type="button" class="btn btn-primary" id="btn-level4-start">Begin Level 4</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 4 Completion -->
+      <section class="overlay hidden" id="screen-level4-complete" aria-labelledby="level4-complete-title">
+        <div class="parchment-card">
+          <div class="card-ornament">✦ LANTERN CROWN COMPLETE ✦</div>
+          <h2 id="level4-complete-title">The Lantern Crown Is Calibrated!</h2>
+          <p class="lead">Every ultra-fine mosaic is sorted and the master scaffold exit is reached.</p>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span>Total Score</span>
+              <strong id="level4-complete-score">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>High Score</span>
+              <strong id="level4-complete-high-score">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>Parts Sorted</span>
+              <strong id="level4-complete-sorted">0</strong>
+            </div>
+          </div>
+          <div class="overlay-actions">
+            <button type="button" class="btn btn-secondary" id="btn-level4-replay">Replay Level 4</button>
+            <button type="button" class="btn btn-primary" id="btn-level4-title">Return to Title</button>
           </div>
         </div>
       </section>
