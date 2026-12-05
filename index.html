@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eee4d0">
-  <title>Fresco Caliper — Shift 4: The Workshop Gets Louder</title>
+  <title>Fresco Caliper — Renaissance Mosaic Workshop</title>
   <style>
     :root {
       color-scheme: light;
@@ -170,11 +170,11 @@
         <div><h1>Fresco Caliper</h1><p class="subtitle">Renaissance Mosaic Workshop</p></div>
       </div>
       <div class="hud" aria-label="Shift status">
-        <div class="stat"><span>Shift</span><strong>4</strong></div>
+        <div class="stat"><span>Shift</span><strong id="level">1</strong></div>
         <div class="stat"><span>Score</span><strong id="score">0</strong></div>
         <div class="stat"><span>Best</span><strong id="best">0</strong></div>
-        <div class="stat"><span>Time</span><strong id="time">75s</strong></div>
-        <div class="stat"><span>Parts</span><strong id="parts">0 / 14</strong></div>
+        <div class="stat"><span>Time</span><strong id="time">100s</strong></div>
+        <div class="stat"><span>Parts</span><strong id="parts">0 / 8</strong></div>
         <div class="stat alert"><span>Sentry alert</span><strong id="alerts">0</strong></div>
       </div>
     </header>
@@ -183,14 +183,14 @@
       <canvas id="game" width="960" height="540" role="img" aria-label="Canvas game: adjust the mosaic caliper, avoid sentries, and reach the exit"></canvas>
       <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
         <div class="card">
-          <p class="eyebrow" id="overlay-eyebrow">✦ Master Scaffold Challenge ✦</p>
-          <h2 id="overlay-title">Shift 4: The Workshop Gets Louder</h2>
-          <p class="lead" id="overlay-lead">Measure each incoming mosaic, set the caliper within one unit, and sort all fourteen pieces before the shift ends.</p>
+          <p class="eyebrow" id="overlay-eyebrow">✦ Renaissance Workshop ✦</p>
+          <h2 id="overlay-title">Shift 1: The First Fresco</h2>
+          <p class="lead" id="overlay-lead">Measure each incoming mosaic, set the caliper within three units, and sort all eight pieces before the shift ends.</p>
           <ul class="instructions" id="instructions">
-            <li><strong>Adjust:</strong> Left / Right arrows or the width slider. Every adjustment makes noise and locks the caliper while plaster dries for 2 seconds.</li>
-            <li><strong>Sort:</strong> Press Space when the caliper is within ±1 unit of the mosaic width.</li>
-            <li><strong>Stay quiet:</strong> Three fast sentries patrol the walkway. Wrong or rapid adjustments can alert them; each alert costs 15 points, and being caught ends the shift.</li>
-            <li><strong>Escape:</strong> Sort all fourteen mosaics, then click the lit exit before the 75-second timer runs out.</li>
+            <li><strong>Adjust:</strong> Left / Right arrows or the width slider. Each adjustment makes noise and locks the caliper while lime plaster dries.</li>
+            <li><strong>Sort:</strong> Press Space when the caliper is within the level's width tolerance.</li>
+            <li><strong>Stay quiet:</strong> Sentries patrol the walkway and react to sound. Alerts cost 15 points; being caught ends the shift.</li>
+            <li><strong>Escape:</strong> Sort every mosaic, then click the lit exit before the timer runs out. Complete all four shifts in order.</li>
           </ul>
           <div class="summary" id="summary" hidden></div>
           <button type="button" id="primary">Begin Shift</button>
@@ -206,7 +206,7 @@
       </div>
       <button class="space-button" type="button" id="lock">Lock Mosaic (Space)</button>
       <button class="pause-button" type="button" id="pause">Pause</button>
-      <p class="control-hint" id="hint">Arrows or slider adjust the caliper · Space sorts · Click the exit when all 14 are done</p>
+      <p class="control-hint" id="hint">Arrows or slider adjust the caliper · Space sorts · Click the exit when all parts are done</p>
     </section>
   </main>
 
@@ -214,7 +214,18 @@
     "use strict";
     (() => {
       const W = 960, H = 540;
-      const TOTAL = 14, TOLERANCE = 1, SHIFT_TIME = 75, DRY_TIME = 2;
+      const LEVELS = {
+        1: { parts: 8, time: 100, tolerance: 3, dryTime: 1, hearingRadius: 95, quickWindow: .8, noise: 7, alertDuration: 4, chaseMultiplier: 1.15,
+          sentries: [{ x: 300, direction: 1, speed: 48 }] },
+        2: { parts: 10, time: 90, tolerance: 2, dryTime: 1.25, hearingRadius: 150, quickWindow: 1.5, noise: 10, alertDuration: 4.5, chaseMultiplier: 1.3,
+          sentries: [{ x: 310, direction: 1, speed: 65 }, { x: 700, direction: -1, speed: 70 }] },
+        3: { parts: 12, time: 80, tolerance: 2, dryTime: 1.5, hearingRadius: 180, quickWindow: 2.2, noise: 12, alertDuration: 4.8, chaseMultiplier: 1.42,
+          sentries: [{ x: 300, direction: 1, speed: 82 }, { x: 670, direction: -1, speed: 90 }] },
+        4: { parts: 14, time: 75, tolerance: 1, dryTime: 2, hearingRadius: 205, quickWindow: 2.8, noise: 14, alertDuration: 5.2, chaseMultiplier: 1.55,
+          sentries: [{ x: 260, direction: 1, speed: 98 }, { x: 505, direction: -1, speed: 108 }, { x: 750, direction: 1, speed: 116 }] }
+      };
+      const LAST_LEVEL = Math.max(...Object.keys(LEVELS).map(Number));
+      const MOSAIC_WIDTHS = [10, 16, 13, 19, 11, 15, 18, 12, 17, 14, 20, 9, 8, 15];
       const SCORE_KEY = "fresco-caliper-mosaic-rush-best";
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
@@ -223,14 +234,15 @@
         overlay: $("overlay"), title: $("overlay-title"), eyebrow: $("overlay-eyebrow"),
         lead: $("overlay-lead"), instructions: $("instructions"), summary: $("summary"),
         primary: $("primary"), score: $("score"), best: $("best"), time: $("time"),
-        parts: $("parts"), alerts: $("alerts"), width: $("width"), widthValue: $("width-value"),
+        level: $("level"), parts: $("parts"), alerts: $("alerts"), width: $("width"), widthValue: $("width-value"),
         lock: $("lock"), pause: $("pause"), hint: $("hint")
       };
-      const mosaics = [10, 16, 13, 19, 11, 15, 18, 12, 17, 14, 20, 9, 8, 15];
       let state = "title";
-      let score = 0, best = readBest(), timeLeft = SHIFT_TIME, sorted = 0;
+      let level = 1, settings = LEVELS[level], partWidths = [];
+      let score = 0, levelStartScore = 0, best = readBest(), timeLeft = settings.time, sorted = 0;
       let caliper = 14, dry = 0, noise = 0, alerts = 0, lastAdjustAt = -Infinity;
-      let currentTarget = mosaics[0], playerX = 112, exiting = false, exitProgress = 0;
+      let currentTarget = MOSAIC_WIDTHS[0], playerX = 112, exiting = false, exitProgress = 0;
+      let transitionTime = 0;
       let lastFrame = 0, elapsed = 0, message = "", messageTime = 0, particles = [];
       let sentries = [];
 
@@ -245,54 +257,97 @@
         catch (error) { console.warn("Could not save the high score.", error); }
       }
       function syncHud() {
+        ui.level.textContent = String(level);
         ui.score.textContent = String(score);
         ui.best.textContent = String(best);
         ui.time.textContent = `${Math.ceil(timeLeft)}s`;
-        ui.parts.textContent = `${sorted} / ${TOTAL}`;
+        ui.parts.textContent = `${sorted} / ${settings.parts}`;
         ui.alerts.textContent = String(alerts);
         ui.width.value = String(caliper);
         ui.widthValue.textContent = `${caliper} units`;
-        ui.lock.disabled = state !== "playing" || sorted >= TOTAL;
+        ui.lock.disabled = state !== "playing" || sorted >= settings.parts;
         ui.pause.disabled = !["playing", "paused"].includes(state);
         ui.pause.textContent = state === "paused" ? "Resume" : "Pause";
       }
       function setMessage(text, duration = 1.1) { message = text; messageTime = duration; }
 
-      function startShift() {
+      function startRun() {
+        score = 0;
+        loadLevel(1);
+      }
+      function loadLevel(nextLevel) {
+        level = nextLevel;
+        settings = LEVELS[level];
+        levelStartScore = score;
         state = "playing";
-        score = 0; timeLeft = SHIFT_TIME; sorted = 0; caliper = 14;
-        currentTarget = mosaics[0]; dry = 0; noise = 0; alerts = 0;
+        timeLeft = settings.time; sorted = 0; caliper = 14;
+        partWidths = MOSAIC_WIDTHS.slice(0, settings.parts);
+        currentTarget = partWidths[0]; dry = 0; noise = 0; alerts = 0;
         lastAdjustAt = -Infinity; playerX = 112; exiting = false; exitProgress = 0;
-        sentries = [
-          { x: 260, home: 260, direction: 1, speed: 98, alert: 0, heard: false, phase: 0 },
-          { x: 505, home: 505, direction: -1, speed: 108, alert: 0, heard: false, phase: 2 },
-          { x: 750, home: 750, direction: 1, speed: 116, alert: 0, heard: false, phase: 4 }
-        ];
+        elapsed = 0;
+        sentries = settings.sentries.map((guard, index) => ({
+          ...guard, home: guard.x, alert: 0, heard: false, phase: index * 2
+        }));
         particles = [];
+        ui.eyebrow.textContent = `✦ Shift ${level} · ${level === 1 ? "First Fresco" : level === 2 ? "Rising Challenge" : level === 3 ? "Upper Dome" : "Louder Workshop"} ✦`;
+        ui.title.textContent = `Shift ${level}: ${["", "The First Fresco", "The Sentry Walk", "Mosaic Rush", "The Workshop Gets Louder"][level]}`;
+        ui.lead.textContent = `Sort ${settings.parts} mosaics with a ±${settings.tolerance} unit tolerance and reach the exit within ${settings.time} seconds.`;
+        ui.instructions.hidden = true;
+        ui.summary.hidden = true;
+        ui.primary.hidden = false;
+        ui.primary.textContent = "Begin Shift";
         ui.overlay.hidden = true;
-        ui.hint.textContent = "Arrows or slider adjust the caliper · Space sorts · Click the exit when all 14 are done";
+        ui.hint.textContent = `Arrows or slider adjust the caliper · Space sorts · Click the exit when all ${settings.parts} are done`;
         syncHud();
       }
-      function showEnd(won, reason) {
-        if (state === "win" || state === "loss") return;
-        state = won ? "win" : "loss";
+      function showLoss(reason) {
+        if (state === "win" || state === "loss" || state === "transition") return;
+        state = "loss";
         exiting = false;
-        if (won) {
-          score += Math.max(0, Math.floor(timeLeft)) * 2;
-          ui.eyebrow.textContent = "✦ Shift Complete ✦";
-          ui.title.textContent = "Shift 5 unlocked.";
-          ui.lead.textContent = "The mosaic is almost finished.";
-          ui.primary.textContent = "Play Again";
-        } else {
-          ui.eyebrow.textContent = "✦ Shift Over ✦";
-          ui.title.textContent = "Shift over";
-          ui.lead.textContent = reason;
-          ui.primary.textContent = "Restart Shift";
-        }
+        ui.eyebrow.textContent = "✦ Shift Over ✦";
+        ui.title.textContent = "Shift over";
+        ui.lead.textContent = reason;
         saveBest();
         ui.instructions.hidden = true;
         ui.summary.hidden = false;
-        ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>4</strong></div>`;
+        ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>${level}</strong></div>`;
+        ui.primary.hidden = false;
+        ui.primary.textContent = "Restart Shift";
+        ui.overlay.hidden = false;
+        syncHud();
+      }
+      function showTransition() {
+        if (state !== "playing") return;
+        score += Math.max(0, Math.floor(timeLeft)) * 2;
+        saveBest();
+        if (level === LAST_LEVEL) {
+          state = "win";
+          ui.eyebrow.textContent = "✦ Workshop Complete ✦";
+          ui.title.textContent = "The Mosaic Is Complete";
+          ui.lead.textContent = "You completed all four shifts and escaped the workshop.";
+          ui.instructions.hidden = true;
+          ui.summary.hidden = false;
+          ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>${level}</strong></div>`;
+          ui.primary.hidden = false;
+          ui.primary.textContent = "Play Again";
+        } else {
+          const nextLevel = level + 1;
+          state = "transition";
+          ui.eyebrow.textContent = "✦ Shift Complete ✦";
+          if (nextLevel === LAST_LEVEL) {
+            ui.title.textContent = "Shift 4 unlocked.";
+            ui.lead.textContent = "The workshop gets louder.";
+          } else {
+            ui.title.textContent = `Shift ${nextLevel} unlocked.`;
+            ui.lead.textContent = nextLevel === 2 ? "The sentry patrol begins." : "The upper dome awaits.";
+          }
+          level = nextLevel;
+          ui.instructions.hidden = true;
+          ui.summary.hidden = true;
+          ui.primary.hidden = true;
+          transitionTime = 2;
+        }
+        exiting = false;
         ui.overlay.hidden = false;
         syncHud();
       }
@@ -312,19 +367,19 @@
       function alertSentries(reason) {
         let fresh = false;
         for (const guard of sentries) {
-          guard.alert = Math.max(guard.alert, 5.2);
+          guard.alert = Math.max(guard.alert, settings.alertDuration);
           if (!guard.heard) { fresh = true; guard.heard = true; }
         }
         if (fresh) {
           alerts++;
           score -= 15;
-          noise = Math.min(100, noise + (reason === "wrong" ? 27 : 20));
+          noise = Math.min(100, noise + (reason === "wrong" ? settings.noise * 2 : settings.noise));
           setMessage("SENTRIES ALERTED  -15", 1.5);
           syncHud();
         }
       }
       function adjust(delta, fromSlider = false) {
-        if (state !== "playing" || sorted >= TOTAL) return;
+        if (state !== "playing" || sorted >= settings.parts) return;
         if (dry > 0) {
           alertSentries("fast");
           setMessage(`PLASTER DRYING  ${dry.toFixed(1)}s`, .8);
@@ -333,26 +388,26 @@
         const next = fromSlider ? Number(ui.width.value) : Math.max(8, Math.min(20, caliper + delta));
         if (next === caliper) return;
         caliper = next;
-        dry = DRY_TIME;
-        const quick = elapsed - lastAdjustAt < 2.8;
+        dry = settings.dryTime;
+        const quick = elapsed - lastAdjustAt < settings.quickWindow;
         lastAdjustAt = elapsed;
-        noise = Math.min(100, noise + 14);
-        const wrong = Math.abs(caliper - currentTarget) > TOLERANCE;
-        const heardNearby = sentries.some((guard) => Math.abs(guard.x - 505) <= 200);
+        noise = Math.min(100, noise + settings.noise);
+        const wrong = Math.abs(caliper - currentTarget) > settings.tolerance;
+        const heardNearby = sentries.some((guard) => Math.abs(guard.x - 505) <= settings.hearingRadius);
         if (wrong || quick || heardNearby) alertSentries(quick ? "fast" : wrong ? "wrong" : "sound");
         setMessage(quick ? "A hurried scrape rings out!" : "Lime plaster setting...", 1.0);
         syncHud();
       }
       function lockPart() {
-        if (state !== "playing" || sorted >= TOTAL) return;
-        if (Math.abs(caliper - currentTarget) <= TOLERANCE) {
+        if (state !== "playing" || sorted >= settings.parts) return;
+        if (Math.abs(caliper - currentTarget) <= settings.tolerance) {
           score += 10;
           sorted++;
           noise = Math.max(0, noise - 8);
           setMessage("MOSAIC SET  +10", 1.0);
           burst(200, 307, "#d5a548");
-          if (sorted < TOTAL) {
-            currentTarget = mosaics[sorted];
+          if (sorted < settings.parts) {
+            currentTarget = partWidths[sorted];
             setMessage(`Next mosaic: ${currentTarget} units`, 1.2);
           } else {
             setMessage("ALL MOSAICS SORTED — REACH THE EXIT", 2);
@@ -365,9 +420,13 @@
         syncHud();
       }
       function beginExit() {
-        if (state !== "playing" || sorted < TOTAL || exiting) return;
+        if (state !== "playing" || sorted < settings.parts || exiting) return;
         exiting = true; exitProgress = 0;
         setMessage("Keep moving!", 1.2);
+      }
+      function restartCurrentLevel() {
+        score = levelStartScore;
+        loadLevel(level);
       }
       function burst(x, y, color) {
         for (let i = 0; i < 13; i++) {
@@ -375,11 +434,16 @@
         }
       }
       function endAfterUpdate() {
-        if (timeLeft <= 0) { timeLeft = 0; showEnd(false, "Time ran out before you escaped the scaffold."); return true; }
+        if (timeLeft <= 0) { timeLeft = 0; showLoss("Time ran out before you escaped the scaffold."); return true; }
         return false;
       }
       function update(dt) {
         elapsed += dt;
+        if (state === "transition") {
+          transitionTime -= dt;
+          if (transitionTime <= 0) loadLevel(level);
+          return;
+        }
         if (state !== "playing") return;
         timeLeft -= dt;
         if (endAfterUpdate()) return;
@@ -394,17 +458,17 @@
           if (guard.alert > 0) {
             guard.alert = Math.max(0, guard.alert - dt);
             const targetX = exiting ? playerX : 505;
-            const speed = exiting ? guard.speed * 1.55 : guard.speed * 1.12;
+            const speed = exiting ? guard.speed * settings.chaseMultiplier : guard.speed * 1.05;
             guard.x += Math.sign(targetX - guard.x) * speed * dt;
             if (guard.alert === 0) guard.heard = false;
-            if (exiting && Math.abs(guard.x - playerX) < 30) { showEnd(false, "A sentry caught you on the way to the exit."); return; }
+            if (exiting && Math.abs(guard.x - playerX) < 30) { showLoss("A sentry caught you on the way to the exit."); return; }
           } else {
             guard.x += guard.direction * guard.speed * dt;
             if (guard.x > 825 || guard.x < 130) guard.direction *= -1;
             guard.x += Math.sin(guard.phase) * 3 * dt;
           }
         }
-        if (exiting && playerX >= 850) { showEnd(true, ""); return; }
+        if (exiting && playerX >= 850) { showTransition(); return; }
         for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; p.life -= dt; }
         particles = particles.filter((p) => p.life > 0);
         if (messageTime > 0) messageTime -= dt;
@@ -447,7 +511,7 @@
         ctx.fillStyle = "rgba(66,43,27,.25)"; ctx.fillRect(0, 322, W, 3);
       }
       function drawMosaic() {
-        if (sorted >= TOTAL) return;
+        if (sorted >= settings.parts) return;
         const x = 190, y = 338, width = 32 + currentTarget * 4.2;
         ctx.save();
         ctx.shadowColor = "rgba(51,37,27,.25)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
@@ -503,7 +567,7 @@
         ctx.restore();
       }
       function drawExit() {
-        const open = sorted === TOTAL;
+        const open = sorted === settings.parts;
         ctx.save();
         if (open) { ctx.shadowColor = "#e8c058"; ctx.shadowBlur = 24 + Math.sin(elapsed * 5) * 7; }
         ctx.fillStyle = open ? "#d4b15d" : "#785843";
@@ -526,7 +590,7 @@
         ctx.fillStyle = "#fbf3e5"; ctx.font = "12px system-ui"; ctx.fillText("WORKSHOP NOISE", 34, 43);
         ctx.fillStyle = "#7a6651"; ctx.fillRect(34, 50, 158, 7);
         ctx.fillStyle = noise > 60 ? "#b84738" : "#c29a4e"; ctx.fillRect(34, 50, 158 * noise / 100, 7);
-        ctx.fillStyle = "#493526"; ctx.font = "bold 15px Georgia"; ctx.fillText(`${sorted} / ${TOTAL} MOSAICS`, 770, 40);
+        ctx.fillStyle = "#493526"; ctx.font = "bold 15px Georgia"; ctx.fillText(`${sorted} / ${settings.parts} MOSAICS`, 770, 40);
         if (messageTime > 0 && message) {
           ctx.fillStyle = "rgba(49,34,24,.88)"; roundedRect(270, 75, 420, 38, 8, ctx.fillStyle, null);
           ctx.fillStyle = "#fff4df"; ctx.font = "bold 15px system-ui"; ctx.textAlign = "center"; ctx.fillText(message, 480, 100); ctx.textAlign = "left";
@@ -549,12 +613,13 @@
         const rect = canvas.getBoundingClientRect();
         const x = (event.clientX - rect.left) * W / rect.width;
         const y = (event.clientY - rect.top) * H / rect.height;
-        if (sorted === TOTAL && x > 845 && y > 165 && y < 300) beginExit();
+        if (sorted === settings.parts && x > 845 && y > 165 && y < 300) beginExit();
       }
 
       ui.primary.addEventListener("click", () => {
         if (state === "paused") { showPause(); return; }
-        if (state === "title" || state === "win" || state === "loss") startShift();
+        if (state === "title" || state === "win") startRun();
+        else if (state === "loss") restartCurrentLevel();
       });
       ui.width.addEventListener("input", () => adjust(0, true));
       ui.lock.addEventListener("click", lockPart);
