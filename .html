@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Fresco Caliper — A 2D Renaissance Dome Scaffold Workshop precision measurement and stealth sorting game.">
+  <title>Fresco Caliper — Renaissance Workshop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="game-header">
+      <div class="title-group">
+        <h1>Fresco Caliper</h1>
+        <p class="subtitle">Renaissance Dome Scaffold Workshop</p>
+      </div>
+      <div class="header-actions" aria-label="Workshop settings">
+        <label class="select-wrap" for="difficulty">
+          <span class="sr-only">Difficulty</span>
+          <select id="difficulty" class="select-control" aria-label="Difficulty level">
+            <option value="apprentice">Apprentice</option>
+            <option value="master" selected>Master</option>
+            <option value="maestro">Maestro</option>
+          </select>
+        </label>
+        <button id="bPause" class="btn-secondary" type="button" aria-pressed="false" aria-label="Pause or resume game">Pause</button>
+        <button id="bMute" class="btn-secondary" type="button" aria-pressed="false" aria-label="Mute or unmute sound effects">Sound: On</button>
+        <button id="bHelp" class="btn-secondary" type="button" aria-label="Open workshop field manual">Guide</button>
+      </div>
+    </header>
+
+    <main class="workshop-main">
+      <section id="hud" class="hud-bar" aria-label="Game status" aria-live="polite">
+        <span id="lvl" class="hud-pill"></span>
+        <span id="score" class="hud-pill"></span>
+        <span id="lives" class="hud-pill"></span>
+        <span id="goal" class="hud-pill"></span>
+        <span id="timer" class="hud-pill"></span>
+        <span id="accuracy" class="hud-pill"></span>
+        <span id="streak" class="hud-pill"></span>
+        <span id="best" class="hud-pill"></span>
+      </section>
+
+      <section id="canvas-wrap" class="stage-frame" aria-label="Workshop playfield">
+        <canvas id="c" width="800" height="440" role="img" aria-label="Fresco Caliper workshop canvas showing sentry patrol, noise and plaster gauges, stone block, and caliper jaws"></canvas>
+        <div id="stage-overlay" class="stage-overlay" role="dialog" aria-modal="false" aria-labelledby="ov-title">
+          <div class="overlay-card">
+            <p class="overlay-eyebrow" id="ov-eyebrow">Renaissance Dome Scaffold</p>
+            <h2 class="overlay-title" id="ov-title">Fresco Caliper</h2>
+            <p class="overlay-desc" id="ov-desc">Clamp the brass caliper onto each stone piece, read its exact width, and sort it without alerting the patrol sentry.</p>
+            <div class="overlay-guides" id="ov-guides">
+              <div class="guide-chip"><strong>1. Measure</strong><span>Close jaws until Contact (&larr;/&rarr;)</span></div>
+              <div class="guide-chip"><strong>2. Plaster</strong><span>Quiet when wet; press R to mist</span></div>
+              <div class="guide-chip"><strong>3. Stealth</strong><span>Avoid loud noise in yellow zone</span></div>
+            </div>
+            <div class="overlay-stats" id="ov-stats"></div>
+            <div class="overlay-actions">
+              <button id="ov-primary" type="button">Start Game</button>
+              <button id="ov-menu" class="btn-secondary" type="button" hidden>Main Menu</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="note" class="status-note" role="status" aria-live="polite"></div>
+
+      <section id="ctl" class="controls-panel" aria-label="Workshop controls">
+        <div class="row caliper-row">
+          <button id="bClose" type="button" aria-label="Close caliper jaws (Left Arrow)">&#9664; Close</button>
+          <button id="bOpen" type="button" aria-label="Open caliper jaws (Right Arrow)">Open &#9654;</button>
+          <button id="bMode" type="button" aria-pressed="false" aria-label="Toggle Fine or Coarse adjustment mode (F or Shift)">Mode: Fine</button>
+          <button id="bRewet" type="button" aria-label="Mist plaster with water to reduce noise (R)">Wet Plaster (R)</button>
+        </div>
+        <div class="row bins-row" id="bins" role="group" aria-label="Sorting bins">
+          <button data-b="0" type="button"></button>
+          <button data-b="1" type="button"></button>
+          <button data-b="2" type="button"></button>
+          <button data-b="3" type="button"></button>
+        </div>
+        <div class="row action-row">
+          <button id="start" type="button">Start Game</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="workshop-footer">
+      <p class="help">
+        Keys: &larr; close, &rarr; open, Shift / F = coarse (fast but loud), R = wet plaster, 1-4 = sort into bin, P = pause, M = mute.
+        Adjust while plaster is WET (quiet) and stay quiet when the sentry enters the yellow zone!
+      </p>
+    </footer>
+  </div>
+
+  <div id="help-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="help-title">Workshop Field Manual</h2>
+        <button id="bHelpClose" class="btn-secondary" type="button" aria-label="Close field manual">Close</button>
+      </div>
+      <ul class="manual-list">
+        <li><strong>Measure First:</strong> Close the caliper jaws (&larr; or Close button) until <em>CONTACT</em> lights up green.</li>
+        <li><strong>Sort by Tolerance:</strong> Bins 1 (40), 2 (60), and 3 (80) accept parts within &plusmn;tolerance; Bin 4 rejects everything outside tolerance.</li>
+        <li><strong>Mind the Plaster:</strong> Wet plaster dampens noise (0.4x). As it dries, noise rises up to 2.0x. Press <strong>R</strong> to mist water (6s cooldown).</li>
+        <li><strong>Sentry Patrol:</strong> Keep your noise meter below the white limit bar whenever the sentry is inside the yellow Listening Zone.</li>
+        <li><strong>Scoring:</strong> Earn streak combos, stealth bonuses (low noise &amp; wet plaster), and remaining-time bonuses on stage completion.</li>
+      </ul>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script src="audio.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
