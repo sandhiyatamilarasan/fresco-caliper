@@ -16,10 +16,11 @@ High up on the scaffolding of a Renaissance dome workshop, glazed mosaic tiles r
    - **Wrong bin:** `-5` points
    - **Missed / Reject bin:** `-2` points
 3. **Avoid the Sentries:** Sound-sensitive sentries patrol the central walkway. Adjusting a gate while a sentry is within its dashed hearing circle spikes the **Noise Meter**; adjusting while sentries are far away adds only a little noise. Noise slowly decays over time, and reaching **100%** ends the shift (*"The sentries heard you!"*).
-4. **Keep Plaster Wet:** Each gate's lime plaster dries over **15 seconds** and locks. Press `R` (or tap **Re-wet**) on a selected gate to refresh it — this costs **3 points** and makes extra noise.
+4. **Keep Plaster Wet:** Levels 1 and 2 gates dry over **15 seconds**; press `R` (or tap **Re-wet**) to refresh a locked gate for **3 points** and extra noise. Level 3 cycles through a **9-second wet window** and a **4-second lock**; wait for a dry gate to cycle back rather than re-wetting it.
 5. **Complete Level 1:** Survive the **90-second** shift. Completing a bin's 4-tile order rotates that bin to a fresh target range.
 6. **Enter the Renaissance Dome Workshop (Level 2):** Sort all **8** mosaic parts into four narrower width ranges before the **90-second** timer expires. Wrongly sorted parts return to the kiln queue; correct parts stay sorted.
 7. **Reach the exit:** Keep the plaster wet, stay quiet around both sentries, finish all four calibration orders, then click the glowing workshop arch before time expires.
+8. **Unlock Level 3:** Winning Level 2 unlocks the Upper Dome briefing. Level 3 sends **12 edge-width parts** through four adjacent, narrower tolerances. The HUD previews the next two widths; each gate cycles through a **9-second wet window** and a **4-second locked interval**. The two faster sentries add more noise when they hear adjustments. Sort every part, keep noise below 100%, and click the exit before the 90-second timer expires.
 
 ## Controls
 
@@ -36,6 +37,7 @@ High up on the scaffolding of a Renaissance dome workshop, glazed mosaic tiles r
 - Object-oriented architecture (`Game`, `Tile`, `Caliper`, `Bin`, `Sentry`, `NoiseMeter`) driven by `requestAnimationFrame` with delta time.
 - Dynamic bin orders, drying plaster countdowns, proximity-based sentry acoustics, and synthesized Web Audio feedback with mute toggle.
 - A finite Level 2 workshop with a distinct Renaissance dome scene, faster moving parts, four tighter width challenges, a second sentry, and a dedicated completion screen.
+- An unlockable Level 3 master scaffold with edge-width mosaic queues, a two-part preview, automatic wet/dry gate cycles, louder sentry responses, and win/lose conditions.
 - Persistent high score saved in `localStorage` (with safe fallback).
 - Works on desktop laptops and mobile viewports with zero frameworks or build tools.
 
