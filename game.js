@@ -358,15 +358,18 @@ class Caliper {
     ctx.fillStyle = "#8a6226";
     ctx.fillRect(this.x - 3, topY + this.height, 6, 30);
 
-    // Selection halo
+    // Glowing selection border
     if (isSelected) {
-      ctx.strokeStyle = "#f4ede0";
-      ctx.lineWidth = 4;
+      ctx.shadowColor = "rgba(236, 199, 116, 0.95)";
+      ctx.shadowBlur = 18;
+      ctx.strokeStyle = "#fff1a8";
+      ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.roundRect(this.x - w / 2 - 5, topY - 5, w + 10, this.height + 10, 12);
       ctx.stroke();
 
-      ctx.strokeStyle = "#d49b35";
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#8c3920";
       ctx.lineWidth = 2;
       ctx.stroke();
     }
