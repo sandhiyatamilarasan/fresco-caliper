@@ -814,6 +814,7 @@ class Game {
     this.elLevel = document.getElementById("hud-level");
     this.elSubtitle = document.getElementById("hud-subtitle");
     this.elTime = document.getElementById("hud-time");
+    this.elPartsLeft = document.getElementById("hud-parts-left");
     this.elQueuePreview = document.getElementById("queue-preview");
     this.elQueuePreviewValue = document.getElementById("queue-preview-value");
     this.elNoiseText = document.getElementById("hud-noise-text");
@@ -1737,6 +1738,12 @@ class Game {
     this.elLevel.textContent = String(this.level);
     this.elTime.textContent = `${Math.ceil(this.timeLeft)}s`;
     this.elTime.classList.toggle("timer-warning", this.timeLeft <= 10);
+    const partsLeft = this.level === 2
+      ? Math.max(0, this.level2TotalParts - this.sortedCount)
+      : this.level === 3
+        ? Math.max(0, this.level3TotalParts - this.sortedCount)
+        : this.tiles.length;
+    this.elPartsLeft.textContent = String(partsLeft);
 
     const paused = this.state === "paused";
     const canUseControls = this.state === "playing";
