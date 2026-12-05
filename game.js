@@ -1036,11 +1036,11 @@ class Game {
     document.getElementById("btn-restart").addEventListener("click", () => {
       this.sfx.ensureContext();
       if (this.level === 3) {
-        this.startLevelThree(true);
+        this.startLevelThree(true, !this.level3Unlocked);
       } else if (this.level === 4) {
-        this.startLevelFour(true);
+        this.startLevelFour(true, !this.level4Unlocked);
       } else if (this.level === 5) {
-        this.startLevelFive(true);
+        this.startLevelFive(true, !this.level5Unlocked);
       } else {
         this.startNewGame();
       }
@@ -1060,8 +1060,9 @@ class Game {
     document.getElementById("btn-level2-title").addEventListener("click", () => {
       this.returnToTitle();
     });
-    document.getElementById("btn-level3-instructions").addEventListener("click", () => {
-      this.showLevel3Instructions("level2Complete");
+    document.getElementById("btn-level3-next").addEventListener("click", () => {
+      this.sfx.ensureContext();
+      this.startLevelThree();
     });
     this.btnLevel3Unlocked.addEventListener("click", () => {
       this.showLevel3Instructions("title");
@@ -1071,6 +1072,18 @@ class Game {
     });
     this.btnLevel5Unlocked.addEventListener("click", () => {
       this.showLevel5Instructions("title");
+    });
+    document.getElementById("btn-test-level3").addEventListener("click", () => {
+      this.sfx.ensureContext();
+      this.startLevelThree(true, true);
+    });
+    document.getElementById("btn-test-level4").addEventListener("click", () => {
+      this.sfx.ensureContext();
+      this.startLevelFour(true, true);
+    });
+    document.getElementById("btn-test-level5").addEventListener("click", () => {
+      this.sfx.ensureContext();
+      this.startLevelFive(true, true);
     });
     document.getElementById("btn-level3-start").addEventListener("click", () => {
       this.sfx.ensureContext();
@@ -1086,8 +1099,9 @@ class Game {
     document.getElementById("btn-level3-title").addEventListener("click", () => {
       this.returnToTitle();
     });
-    document.getElementById("btn-level4-instructions").addEventListener("click", () => {
-      this.showLevel4Instructions("level3Complete");
+    document.getElementById("btn-level4-next").addEventListener("click", () => {
+      this.sfx.ensureContext();
+      this.startLevelFour();
     });
     document.getElementById("btn-level4-back").addEventListener("click", () => {
       this.backFromLevel4Instructions();
@@ -1103,8 +1117,9 @@ class Game {
     document.getElementById("btn-level4-title").addEventListener("click", () => {
       this.returnToTitle();
     });
-    document.getElementById("btn-level5-instructions").addEventListener("click", () => {
-      this.showLevel5Instructions("level4Complete");
+    document.getElementById("btn-level5-next").addEventListener("click", () => {
+      this.sfx.ensureContext();
+      this.startLevelFive();
     });
     document.getElementById("btn-level5-back").addEventListener("click", () => {
       this.backFromLevel5Instructions();
@@ -1286,8 +1301,8 @@ class Game {
     this.returnToTitle();
   }
 
-  startLevelThree(resetScore = false) {
-    if (!this.level3Unlocked) return;
+  startLevelThree(resetScore = false, bypassUnlock = false) {
+    if (!this.level3Unlocked && !bypassUnlock) return;
     if (resetScore) this.score = 0;
     this.sortedCount = 0;
     this.setupLevel(3, false);
@@ -1314,8 +1329,8 @@ class Game {
     this.returnToTitle();
   }
 
-  startLevelFour(resetScore = false) {
-    if (!this.level4Unlocked) return;
+  startLevelFour(resetScore = false, bypassUnlock = false) {
+    if (!this.level4Unlocked && !bypassUnlock) return;
     if (resetScore) this.score = 0;
     this.sortedCount = 0;
     this.setupLevel(4, false);
@@ -1342,8 +1357,8 @@ class Game {
     this.returnToTitle();
   }
 
-  startLevelFive(resetScore = false) {
-    if (!this.level5Unlocked) return;
+  startLevelFive(resetScore = false, bypassUnlock = false) {
+    if (!this.level5Unlocked && !bypassUnlock) return;
     if (resetScore) this.score = 0;
     this.sortedCount = 0;
     this.setupLevel(5, false);
