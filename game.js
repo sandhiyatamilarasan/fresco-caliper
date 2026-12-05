@@ -1036,11 +1036,11 @@ class Game {
     document.getElementById("btn-restart").addEventListener("click", () => {
       this.sfx.ensureContext();
       if (this.level === 3) {
-        this.startLevelThree(true, !this.level3Unlocked);
+        this.startLevelThree(true);
       } else if (this.level === 4) {
-        this.startLevelFour(true, !this.level4Unlocked);
+        this.startLevelFour(true);
       } else if (this.level === 5) {
-        this.startLevelFive(true, !this.level5Unlocked);
+        this.startLevelFive(true);
       } else {
         this.startNewGame();
       }
@@ -1072,18 +1072,6 @@ class Game {
     });
     this.btnLevel5Unlocked.addEventListener("click", () => {
       this.showLevel5Instructions("title");
-    });
-    document.getElementById("btn-test-level3").addEventListener("click", () => {
-      this.sfx.ensureContext();
-      this.startLevelThree(true, true);
-    });
-    document.getElementById("btn-test-level4").addEventListener("click", () => {
-      this.sfx.ensureContext();
-      this.startLevelFour(true, true);
-    });
-    document.getElementById("btn-test-level5").addEventListener("click", () => {
-      this.sfx.ensureContext();
-      this.startLevelFive(true, true);
     });
     document.getElementById("btn-level3-start").addEventListener("click", () => {
       this.sfx.ensureContext();
@@ -1301,8 +1289,8 @@ class Game {
     this.returnToTitle();
   }
 
-  startLevelThree(resetScore = false, bypassUnlock = false) {
-    if (!this.level3Unlocked && !bypassUnlock) return;
+  startLevelThree(resetScore = false) {
+    if (!this.level3Unlocked) return;
     if (resetScore) this.score = 0;
     this.sortedCount = 0;
     this.setupLevel(3, false);
@@ -1329,8 +1317,8 @@ class Game {
     this.returnToTitle();
   }
 
-  startLevelFour(resetScore = false, bypassUnlock = false) {
-    if (!this.level4Unlocked && !bypassUnlock) return;
+  startLevelFour(resetScore = false) {
+    if (!this.level4Unlocked) return;
     if (resetScore) this.score = 0;
     this.sortedCount = 0;
     this.setupLevel(4, false);
@@ -1357,8 +1345,8 @@ class Game {
     this.returnToTitle();
   }
 
-  startLevelFive(resetScore = false, bypassUnlock = false) {
-    if (!this.level5Unlocked && !bypassUnlock) return;
+  startLevelFive(resetScore = false) {
+    if (!this.level5Unlocked) return;
     if (resetScore) this.score = 0;
     this.sortedCount = 0;
     this.setupLevel(5, false);

@@ -24,8 +24,6 @@ High up on the scaffolding of a Renaissance dome workshop, glazed mosaic tiles r
 9. **Unlock Level 4:** Winning Level 3 unlocks the Lantern Crown briefing. Level 4 sends **16 parts** through four exact-width gates (8–11 mm) at a faster pace. The wet/dry cycle, sentry patrols, and exit rules continue from Level 3.
 10. **Unlock Level 5:** Winning Level 4 unlocks the final Master's Crown. Level 5 sends **20 parts** through the same four exact-width gates at a faster pace, with a **7-second wet window** and a **5-second locked interval**. Sort every part, keep noise below 100%, and click the exit to win the game.
 
-Temporary **Test Level 3**, **Test Level 4**, and **Test Level 5** buttons on the title screen launch those levels directly without unlocking them.
-
 ## Controls
 
 | Action | Keyboard | Mouse / Touch |
