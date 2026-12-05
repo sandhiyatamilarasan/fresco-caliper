@@ -324,16 +324,15 @@
         saveBest();
         if (level === 4) {
           state = "complete";
-          ui.eyebrow.textContent = "✦ Shift Complete ✦";
-          ui.title.textContent = "Shift 4 Complete";
-          ui.lead.textContent = "Shift 4 is complete. Choose Restart Shift or Next Level.";
+          ui.eyebrow.textContent = "✦ Workshop Complete ✦";
+          ui.title.textContent = "Shift complete";
+          ui.lead.textContent = "You completed all four shifts and escaped the workshop.";
           ui.instructions.hidden = true;
           ui.summary.hidden = false;
           ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>${level}</strong></div>`;
           ui.primary.hidden = false;
           ui.primary.textContent = "Restart Shift";
-          ui.secondary.hidden = false;
-          ui.secondary.textContent = "Next Level";
+          ui.secondary.hidden = true;
         } else if (level === LAST_LEVEL) {
           state = "win";
           ui.eyebrow.textContent = "✦ Workshop Complete ✦";
