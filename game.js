@@ -835,6 +835,9 @@ class Game {
     this.elCtrlMax = document.getElementById("ctrl-max-val");
     this.btnSound = document.getElementById("btn-sound");
     this.btnPause = document.getElementById("btn-pause");
+    this.btnHelp = document.getElementById("btn-help");
+    this.helpDialog = document.getElementById("keyboard-help");
+    this.helpPausedGame = false;
 
     // Core systems
     this.noiseMeter = new NoiseMeter();
@@ -1014,6 +1017,18 @@ class Game {
       this.sfx.muted = !this.sfx.muted;
       this.btnSound.textContent = this.sfx.muted ? "🔇" : "🔊";
     });
+    this.btnHelp.addEventListener("click", () => {
+      this.helpPausedGame = this.state === "playing";
+      if (this.helpPausedGame) this.togglePause();
+      this.helpDialog.showModal();
+    });
+    document.getElementById("btn-help-close").addEventListener("click", () => {
+      this.helpDialog.close();
+    });
+    this.helpDialog.addEventListener("close", () => {
+      if (this.helpPausedGame && this.state === "paused") this.togglePause();
+      this.helpPausedGame = false;
+    });
 
     // Canvas click / touch to select a gate
     this.canvas.addEventListener("pointerdown", (e) => {
@@ -1046,6 +1061,13 @@ class Game {
 
     // Keyboard controls: Arrows adjust selected gate, R re-wets, 1-4 select gate
     window.addEventListener("keydown", (e) => {
+      if (this.helpDialog.open) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          this.helpDialog.close();
+        }
+        return;
+      }
       if (e.key === "p" || e.key === "P" || e.key === "Escape") {
         if (this.state === "playing" || this.state === "paused") {
           e.preventDefault();
