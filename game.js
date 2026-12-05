@@ -1757,6 +1757,8 @@ class Game {
     const noisePct = Math.round(this.noiseMeter.level);
     this.elNoiseText.textContent = `${noisePct}%`;
     this.elNoiseFill.style.width = `${noisePct}%`;
+    this.elNoiseFill.classList.toggle("noise-medium", this.noiseMeter.level > 50 && this.noiseMeter.level <= 80);
+    this.elNoiseFill.classList.toggle("noise-high", this.noiseMeter.level > 80);
     this.elNoiseWrap.setAttribute("aria-valuenow", String(noisePct));
 
     this.elQueuePreview.hidden = this.level !== 3;

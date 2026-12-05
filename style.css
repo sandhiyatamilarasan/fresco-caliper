@@ -172,8 +172,16 @@ body {
 .noise-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--ochre) 0%, var(--terracotta) 65%, var(--danger) 100%);
+  background: var(--wet-lime);
   transition: width 0.08s linear;
+}
+
+.noise-fill.noise-medium {
+  background: var(--ochre);
+}
+
+.noise-fill.noise-high {
+  background: var(--danger);
 }
 
 .gate-info-card {
