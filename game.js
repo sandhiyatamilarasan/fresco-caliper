@@ -1224,7 +1224,8 @@ class Game {
     if (levelNum === 2) {
       for (let round = 0; round < 2; round++) {
         for (const bin of this.bins) {
-          this.level2PartQueue.push(randInt(bin.targetMin, bin.targetMax));
+          const width = round === 0 ? bin.targetMin : bin.targetMax;
+          this.level2PartQueue.push(width);
         }
       }
       this.level2TotalParts = this.level2PartQueue.length;
