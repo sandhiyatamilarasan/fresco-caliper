@@ -202,7 +202,8 @@ body {
 
 .queue-preview[hidden],
 .level3-unlock-btn[hidden],
-.level4-unlock-btn[hidden] {
+.level4-unlock-btn[hidden],
+.level5-unlock-btn[hidden] {
   display: none;
 }
 

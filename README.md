@@ -22,8 +22,10 @@ High up on the scaffolding of a Renaissance dome workshop, glazed mosaic tiles r
 7. **Reach the exit:** Keep the plaster wet, stay quiet around both sentries, finish all four calibration orders, then click the glowing workshop arch before time expires.
 8. **Unlock Level 3:** Winning Level 2 unlocks the Upper Dome briefing. Level 3 sends **12 edge-width parts** through four adjacent, narrower tolerances. The HUD previews the next two widths; each gate cycles through a **9-second wet window** and a **4-second locked interval**. The two faster sentries add more noise when they hear adjustments. Sort every part, keep noise below 100%, and click the exit before the 90-second timer expires.
 9. **Unlock Level 4:** Winning Level 3 unlocks the Lantern Crown briefing. Level 4 sends **16 parts** through four exact-width gates (8–11 mm) at a faster pace. The wet/dry cycle, sentry patrols, and exit rules continue from Level 3.
+10. **Unlock Level 5:** Winning Level 4 unlocks the final Master's Crown. Level 5 sends **20 parts** through the same four exact-width gates at a faster pace, with a **7-second wet window** and a **5-second locked interval**. Sort every part, keep noise below 100%, and click the exit to win the game.
 
 For testing, press `4` on the title screen to start Level 4 directly, even while it is locked. During play, `4` still selects Gate 4.
+The title screen's **Test Level 5** button starts Level 5 directly without unlocking it.
 
 ## Controls
 

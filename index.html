@@ -114,6 +114,8 @@
             <button type="button" class="btn btn-secondary level3-unlock-btn" id="btn-level3-unlocked" hidden>Level 3 Unlocked</button>
             <button type="button" class="btn btn-secondary level4-unlock-btn" id="btn-level4-unlocked" hidden>Level 4 Unlocked</button>
             <button type="button" class="btn btn-secondary" id="btn-test-level4">Test Level 4</button>
+            <button type="button" class="btn btn-secondary level5-unlock-btn" id="btn-level5-unlocked" hidden>Level 5 Unlocked</button>
+            <button type="button" class="btn btn-secondary" id="btn-test-level5">Test Level 5</button>
           </div>
           <p class="test-shortcut-hint">Level 4 testing: press <code>4</code> on this screen to start directly.</p>
         </div>
@@ -263,7 +265,54 @@
           </div>
           <div class="overlay-actions">
             <button type="button" class="btn btn-secondary" id="btn-level4-replay">Replay Level 4</button>
+            <button type="button" class="btn btn-primary" id="btn-level5-instructions">Begin Level 5</button>
             <button type="button" class="btn btn-primary" id="btn-level4-title">Return to Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 5 Instructions -->
+      <section class="overlay hidden" id="screen-level5-instructions" aria-labelledby="level5-instructions-title">
+        <div class="parchment-card">
+          <div class="card-ornament">✦ FINAL CUPOLA CHALLENGE ✦</div>
+          <h2 id="level5-instructions-title">Level 5: The Master's Crown</h2>
+          <p class="lead">The final shift sends twenty mosaics through four exact-width gates.</p>
+          <ul class="how-to-list">
+            <li><strong>Set exact widths:</strong> The gates accept 8, 9, 10, or 11 mm.</li>
+            <li><strong>Work faster:</strong> Parts move faster, and you must sort 20 parts before time runs out.</li>
+            <li><strong>Mind the plaster:</strong> Gates stay wet for 7 seconds, then lock for 5 seconds before cycling wet again.</li>
+            <li><strong>Win the workshop:</strong> Sort every part, keep noise below 100%, and click the glowing exit.</li>
+          </ul>
+          <div class="overlay-actions">
+            <button type="button" class="btn btn-secondary" id="btn-level5-back">Back</button>
+            <button type="button" class="btn btn-primary" id="btn-level5-start">Begin Final Level</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Win -->
+      <section class="overlay hidden" id="screen-final-win" aria-labelledby="final-win-title">
+        <div class="parchment-card">
+          <div class="card-ornament">✦ THE DOME IS COMPLETE ✦</div>
+          <h2 id="final-win-title">You Are the Master of the Dome!</h2>
+          <p class="lead">Every mosaic is calibrated, every sentry outwitted, and the final crown is complete.</p>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span>Total Score</span>
+              <strong id="final-win-score">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>High Score</span>
+              <strong id="final-win-high-score">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>Parts Sorted</span>
+              <strong id="final-win-sorted">0</strong>
+            </div>
+          </div>
+          <div class="overlay-actions">
+            <button type="button" class="btn btn-secondary" id="btn-final-win-replay">Replay Level 5</button>
+            <button type="button" class="btn btn-primary" id="btn-final-win-title">Return to Title</button>
           </div>
         </div>
       </section>
