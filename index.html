@@ -194,6 +194,7 @@
           </ul>
           <div class="summary" id="summary" hidden></div>
           <button type="button" id="primary">Begin Shift</button>
+          <button type="button" id="secondary" hidden>Next Level</button>
         </div>
       </div>
     </section>
@@ -233,7 +234,7 @@
       const ui = {
         overlay: $("overlay"), title: $("overlay-title"), eyebrow: $("overlay-eyebrow"),
         lead: $("overlay-lead"), instructions: $("instructions"), summary: $("summary"),
-        primary: $("primary"), score: $("score"), best: $("best"), time: $("time"),
+        primary: $("primary"), secondary: $("secondary"), score: $("score"), best: $("best"), time: $("time"),
         level: $("level"), parts: $("parts"), alerts: $("alerts"), width: $("width"), widthValue: $("width-value"),
         lock: $("lock"), pause: $("pause"), hint: $("hint")
       };
@@ -296,12 +297,13 @@
         ui.summary.hidden = true;
         ui.primary.hidden = false;
         ui.primary.textContent = "Begin Shift";
+        ui.secondary.hidden = true;
         ui.overlay.hidden = true;
         ui.hint.textContent = `Arrows or slider adjust the caliper · Space sorts · Click the exit when all ${settings.parts} are done`;
         syncHud();
       }
       function showLoss(reason) {
-        if (state === "win" || state === "loss" || state === "transition") return;
+        if (state === "win" || state === "complete" || state === "loss" || state === "transition") return;
         state = "loss";
         exiting = false;
         ui.eyebrow.textContent = "✦ Shift Over ✦";
@@ -320,16 +322,29 @@
         if (state !== "playing") return;
         score += Math.max(0, Math.floor(timeLeft)) * 2;
         saveBest();
-        if (level === LAST_LEVEL) {
+        if (level === 4) {
+          state = "complete";
+          ui.eyebrow.textContent = "✦ Shift Complete ✦";
+          ui.title.textContent = "Shift 4 Complete";
+          ui.lead.textContent = "Shift 4 is complete. Choose Restart Shift or Next Level.";
+          ui.instructions.hidden = true;
+          ui.summary.hidden = false;
+          ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>${level}</strong></div>`;
+          ui.primary.hidden = false;
+          ui.primary.textContent = "Restart Shift";
+          ui.secondary.hidden = false;
+          ui.secondary.textContent = "Next Level";
+        } else if (level === LAST_LEVEL) {
           state = "win";
           ui.eyebrow.textContent = "✦ Workshop Complete ✦";
-          ui.title.textContent = "The Mosaic Is Complete";
-          ui.lead.textContent = "You completed all four shifts and escaped the workshop.";
+          ui.title.textContent = "Shift complete";
+          ui.lead.textContent = `You completed all ${LAST_LEVEL} shifts and escaped the workshop.`;
           ui.instructions.hidden = true;
           ui.summary.hidden = false;
           ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>${level}</strong></div>`;
           ui.primary.hidden = false;
           ui.primary.textContent = "Play Again";
+          ui.secondary.hidden = true;
         } else {
           const nextLevel = level + 1;
           state = "transition";
@@ -346,6 +361,7 @@
           ui.summary.hidden = true;
           ui.primary.hidden = false;
           ui.primary.textContent = "Next Level";
+          ui.secondary.hidden = true;
           transitionTime = 2;
         }
         exiting = false;
@@ -620,8 +636,21 @@
       ui.primary.addEventListener("click", () => {
         if (state === "paused") { showPause(); return; }
         if (state === "title" || state === "win") startRun();
+        else if (state === "complete" || state === "loss") restartCurrentLevel();
         else if (state === "transition") loadLevel(level);
-        else if (state === "loss") restartCurrentLevel();
+      });
+      ui.secondary.addEventListener("click", () => {
+        if (state !== "complete") return;
+        if (level < LAST_LEVEL) { loadLevel(level + 1); return; }
+        state = "win";
+        ui.eyebrow.textContent = "✦ Workshop Complete ✦";
+        ui.title.textContent = "Shift complete";
+        ui.lead.textContent = `You completed all ${LAST_LEVEL} shifts and escaped the workshop.`;
+        ui.instructions.hidden = true;
+        ui.primary.textContent = "Play Again";
+        ui.secondary.hidden = true;
+        ui.overlay.hidden = false;
+        syncHud();
       });
       ui.width.addEventListener("input", () => adjust(0, true));
       ui.lock.addEventListener("click", lockPart);
