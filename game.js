@@ -821,6 +821,7 @@ class Game {
     this.elTime = document.getElementById("hud-time");
     this.elPartsLeft = document.getElementById("hud-parts-left");
     this.elQueuePreview = document.getElementById("queue-preview");
+    this.elQueuePreviewLabel = document.getElementById("queue-preview-label");
     this.elQueuePreviewValue = document.getElementById("queue-preview-value");
     this.elNoiseText = document.getElementById("hud-noise-text");
     this.elNoiseFill = document.getElementById("hud-noise-fill");
@@ -2136,8 +2137,14 @@ class Game {
     this.elNoiseFill.classList.toggle("noise-high", this.noiseMeter.level > 80);
     this.elNoiseWrap.setAttribute("aria-valuenow", String(noisePct));
 
-    this.elQueuePreview.hidden = this.level !== 3 && this.level !== 4 && this.level !== 5;
-    if (this.level === 3 || this.level === 4 || this.level === 5) {
+    this.elQueuePreview.hidden = this.level < 2 || this.level > 5;
+    if (this.level === 2) {
+      this.elQueuePreviewLabel.textContent = "Workshop Goal";
+      this.elQueuePreviewValue.textContent = this.level2ExitReady
+        ? "Click the glowing exit"
+        : "Sort all parts";
+    } else if (this.level === 3 || this.level === 4 || this.level === 5) {
+      this.elQueuePreviewLabel.textContent = "Next 2 Parts";
       const queue = this.level === 3
         ? this.level3PartQueue
         : this.level === 4
