@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eee4d0">
-  <title>Fresco Caliper — Shift 3: Mosaic Rush</title>
+  <title>Fresco Caliper — Shift 4: The Workshop Gets Louder</title>
   <style>
     :root {
       color-scheme: light;
@@ -170,11 +170,11 @@
         <div><h1>Fresco Caliper</h1><p class="subtitle">Renaissance Mosaic Workshop</p></div>
       </div>
       <div class="hud" aria-label="Shift status">
-        <div class="stat"><span>Shift</span><strong>3</strong></div>
+        <div class="stat"><span>Shift</span><strong>4</strong></div>
         <div class="stat"><span>Score</span><strong id="score">0</strong></div>
         <div class="stat"><span>Best</span><strong id="best">0</strong></div>
-        <div class="stat"><span>Time</span><strong id="time">80s</strong></div>
-        <div class="stat"><span>Parts</span><strong id="parts">0 / 12</strong></div>
+        <div class="stat"><span>Time</span><strong id="time">75s</strong></div>
+        <div class="stat"><span>Parts</span><strong id="parts">0 / 14</strong></div>
         <div class="stat alert"><span>Sentry alert</span><strong id="alerts">0</strong></div>
       </div>
     </header>
@@ -184,13 +184,13 @@
       <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
         <div class="card">
           <p class="eyebrow" id="overlay-eyebrow">✦ Master Scaffold Challenge ✦</p>
-          <h2 id="overlay-title">Shift 3: Mosaic Rush</h2>
-          <p class="lead" id="overlay-lead">Measure each incoming mosaic, set the caliper within two units, and sort all twelve pieces before the shift ends.</p>
+          <h2 id="overlay-title">Shift 4: The Workshop Gets Louder</h2>
+          <p class="lead" id="overlay-lead">Measure each incoming mosaic, set the caliper within one unit, and sort all fourteen pieces before the shift ends.</p>
           <ul class="instructions" id="instructions">
-            <li><strong>Adjust:</strong> Left / Right arrows or the width slider. Each adjustment makes noise and dries the plaster for 1.5 seconds.</li>
-            <li><strong>Sort:</strong> Press Space when the caliper is within ±2 units of the mosaic width.</li>
-            <li><strong>Stay quiet:</strong> A wrong or hurried adjustment alerts nearby sentries. An alert costs 15 points; being caught ends the shift.</li>
-            <li><strong>Escape:</strong> After sorting every piece, click the lit exit before the 80-second timer runs out.</li>
+            <li><strong>Adjust:</strong> Left / Right arrows or the width slider. Every adjustment makes noise and locks the caliper while plaster dries for 2 seconds.</li>
+            <li><strong>Sort:</strong> Press Space when the caliper is within ±1 unit of the mosaic width.</li>
+            <li><strong>Stay quiet:</strong> Three fast sentries patrol the walkway. Wrong or rapid adjustments can alert them; each alert costs 15 points, and being caught ends the shift.</li>
+            <li><strong>Escape:</strong> Sort all fourteen mosaics, then click the lit exit before the 75-second timer runs out.</li>
           </ul>
           <div class="summary" id="summary" hidden></div>
           <button type="button" id="primary">Begin Shift</button>
@@ -206,7 +206,7 @@
       </div>
       <button class="space-button" type="button" id="lock">Lock Mosaic (Space)</button>
       <button class="pause-button" type="button" id="pause">Pause</button>
-      <p class="control-hint" id="hint">Arrows or slider adjust the caliper · Space sorts · Click the exit when all 12 are done</p>
+      <p class="control-hint" id="hint">Arrows or slider adjust the caliper · Space sorts · Click the exit when all 14 are done</p>
     </section>
   </main>
 
@@ -214,7 +214,7 @@
     "use strict";
     (() => {
       const W = 960, H = 540;
-      const TOTAL = 12, TOLERANCE = 2, SHIFT_TIME = 80, DRY_TIME = 1.5;
+      const TOTAL = 14, TOLERANCE = 1, SHIFT_TIME = 75, DRY_TIME = 2;
       const SCORE_KEY = "fresco-caliper-mosaic-rush-best";
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
@@ -226,7 +226,7 @@
         parts: $("parts"), alerts: $("alerts"), width: $("width"), widthValue: $("width-value"),
         lock: $("lock"), pause: $("pause"), hint: $("hint")
       };
-      const mosaics = [10, 16, 13, 19, 11, 15, 18, 12, 17, 14, 20, 9];
+      const mosaics = [10, 16, 13, 19, 11, 15, 18, 12, 17, 14, 20, 9, 8, 15];
       let state = "title";
       let score = 0, best = readBest(), timeLeft = SHIFT_TIME, sorted = 0;
       let caliper = 14, dry = 0, noise = 0, alerts = 0, lastAdjustAt = -Infinity;
@@ -264,12 +264,13 @@
         currentTarget = mosaics[0]; dry = 0; noise = 0; alerts = 0;
         lastAdjustAt = -Infinity; playerX = 112; exiting = false; exitProgress = 0;
         sentries = [
-          { x: 390, home: 390, direction: 1, speed: 73, alert: 0, heard: false, phase: 0 },
-          { x: 690, home: 690, direction: -1, speed: 82, alert: 0, heard: false, phase: 2 }
+          { x: 260, home: 260, direction: 1, speed: 98, alert: 0, heard: false, phase: 0 },
+          { x: 505, home: 505, direction: -1, speed: 108, alert: 0, heard: false, phase: 2 },
+          { x: 750, home: 750, direction: 1, speed: 116, alert: 0, heard: false, phase: 4 }
         ];
         particles = [];
         ui.overlay.hidden = true;
-        ui.hint.textContent = "Arrows or slider adjust the caliper · Space sorts · Click the exit when all 12 are done";
+        ui.hint.textContent = "Arrows or slider adjust the caliper · Space sorts · Click the exit when all 14 are done";
         syncHud();
       }
       function showEnd(won, reason) {
@@ -279,8 +280,8 @@
         if (won) {
           score += Math.max(0, Math.floor(timeLeft)) * 2;
           ui.eyebrow.textContent = "✦ Shift Complete ✦";
-          ui.title.textContent = "Shift 4 unlocked.";
-          ui.lead.textContent = "The workshop gets louder.";
+          ui.title.textContent = "Shift 5 unlocked.";
+          ui.lead.textContent = "The mosaic is almost finished.";
           ui.primary.textContent = "Play Again";
         } else {
           ui.eyebrow.textContent = "✦ Shift Over ✦";
@@ -291,7 +292,7 @@
         saveBest();
         ui.instructions.hidden = true;
         ui.summary.hidden = false;
-        ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>3</strong></div>`;
+        ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>4</strong></div>`;
         ui.overlay.hidden = false;
         syncHud();
       }
@@ -311,7 +312,7 @@
       function alertSentries(reason) {
         let fresh = false;
         for (const guard of sentries) {
-          guard.alert = Math.max(guard.alert, 4.6);
+          guard.alert = Math.max(guard.alert, 5.2);
           if (!guard.heard) { fresh = true; guard.heard = true; }
         }
         if (fresh) {
@@ -333,11 +334,11 @@
         if (next === caliper) return;
         caliper = next;
         dry = DRY_TIME;
-        const quick = elapsed - lastAdjustAt < 2.0;
+        const quick = elapsed - lastAdjustAt < 2.8;
         lastAdjustAt = elapsed;
-        noise = Math.min(100, noise + 11);
+        noise = Math.min(100, noise + 14);
         const wrong = Math.abs(caliper - currentTarget) > TOLERANCE;
-        const heardNearby = sentries.some((guard) => Math.abs(guard.x - 505) <= 165);
+        const heardNearby = sentries.some((guard) => Math.abs(guard.x - 505) <= 200);
         if (wrong || quick || heardNearby) alertSentries(quick ? "fast" : wrong ? "wrong" : "sound");
         setMessage(quick ? "A hurried scrape rings out!" : "Lime plaster setting...", 1.0);
         syncHud();
@@ -393,7 +394,7 @@
           if (guard.alert > 0) {
             guard.alert = Math.max(0, guard.alert - dt);
             const targetX = exiting ? playerX : 505;
-            const speed = exiting ? guard.speed * 1.42 : guard.speed * 1.05;
+            const speed = exiting ? guard.speed * 1.55 : guard.speed * 1.12;
             guard.x += Math.sign(targetX - guard.x) * speed * dt;
             if (guard.alert === 0) guard.heard = false;
             if (exiting && Math.abs(guard.x - playerX) < 30) { showEnd(false, "A sentry caught you on the way to the exit."); return; }
