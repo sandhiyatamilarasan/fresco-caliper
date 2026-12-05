@@ -343,19 +343,6 @@ body {
   margin-bottom: 12px;
 }
 
-.test-shortcut-hint {
-  margin: 10px 0 0;
-  color: var(--ink-muted);
-  font-size: 0.78rem;
-}
-
-.test-shortcut-hint code {
-  background: rgba(74, 48, 32, 0.12);
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-weight: 700;
-}
-
 .how-to-list {
   text-align: left;
   background: rgba(255, 255, 255, 0.52);
