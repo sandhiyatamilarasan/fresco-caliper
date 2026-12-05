@@ -1736,6 +1736,7 @@ class Game {
     this.elHighScore.textContent = String(this.highScore);
     this.elLevel.textContent = String(this.level);
     this.elTime.textContent = `${Math.ceil(this.timeLeft)}s`;
+    this.elTime.classList.toggle("timer-warning", this.timeLeft <= 10);
 
     const paused = this.state === "paused";
     const canUseControls = this.state === "playing";

@@ -124,6 +124,16 @@ body {
   color: var(--timber-dark);
 }
 
+.stat-value.timer-warning {
+  color: var(--danger);
+  animation: timer-pulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes timer-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.65; }
+}
+
 .hud-meters {
   display: flex;
   align-items: center;
