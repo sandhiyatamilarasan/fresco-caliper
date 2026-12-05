@@ -344,7 +344,8 @@
           level = nextLevel;
           ui.instructions.hidden = true;
           ui.summary.hidden = true;
-          ui.primary.hidden = true;
+          ui.primary.hidden = false;
+          ui.primary.textContent = "Next Level";
           transitionTime = 2;
         }
         exiting = false;
@@ -453,6 +454,7 @@
           exitProgress += dt;
           playerX = Math.min(870, playerX + 155 * dt);
         }
+        if (exiting && playerX >= 850) { showTransition(); return; }
         for (const guard of sentries) {
           guard.phase += dt * 2;
           if (guard.alert > 0) {
@@ -468,7 +470,6 @@
             guard.x += Math.sin(guard.phase) * 3 * dt;
           }
         }
-        if (exiting && playerX >= 850) { showTransition(); return; }
         for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; p.life -= dt; }
         particles = particles.filter((p) => p.life > 0);
         if (messageTime > 0) messageTime -= dt;
@@ -619,6 +620,7 @@
       ui.primary.addEventListener("click", () => {
         if (state === "paused") { showPause(); return; }
         if (state === "title" || state === "win") startRun();
+        else if (state === "transition") loadLevel(level);
         else if (state === "loss") restartCurrentLevel();
       });
       ui.width.addEventListener("input", () => adjust(0, true));
