@@ -486,6 +486,35 @@ body {
   transform: scale(0.96);
 }
 
+.pause-btn {
+  border: 2px solid var(--timber-dark);
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: linear-gradient(180deg, #faf1df 0%, #dfcfad 100%);
+  color: var(--timber-dark);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.pause-btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, #d49b35 0%, #b85233 100%);
+  color: #ffffff;
+}
+
+.pause-btn:active {
+  transform: scale(0.96);
+}
+
+.pause-btn:disabled,
+.ctrl-btn:disabled,
+.rewet-btn:disabled,
+.gate-pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
 /* ---------- Responsive Tweaks ---------- */
 @media (max-width: 780px), (max-height: 700px) {
   .workshop-shell {

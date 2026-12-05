@@ -833,13 +833,14 @@ class Game {
     this.elCtrlMin = document.getElementById("ctrl-min-val");
     this.elCtrlMax = document.getElementById("ctrl-max-val");
     this.btnSound = document.getElementById("btn-sound");
+    this.btnPause = document.getElementById("btn-pause");
 
     // Core systems
     this.noiseMeter = new NoiseMeter();
     this.sfx = new SoundFX();
 
     // Game state
-    this.state = "start"; // "start" | "playing" | "levelComplete" | "level3Instructions" | "gameOver"
+    this.state = "start"; // "start" | "playing" | "paused" | "levelComplete" | "level3Instructions" | "gameOver"
     this.level = 1;
     this.score = 0;
     this.highScore = this.loadHighScore();
@@ -1044,6 +1045,13 @@ class Game {
 
     // Keyboard controls: Arrows adjust selected gate, R re-wets, 1-4 select gate
     window.addEventListener("keydown", (e) => {
+      if (e.key === "p" || e.key === "P" || e.key === "Escape") {
+        if (this.state === "playing" || this.state === "paused") {
+          e.preventDefault();
+          this.togglePause();
+        }
+        return;
+      }
       if (this.state !== "playing") return;
 
       if (e.key === "ArrowUp") {
@@ -1075,6 +1083,19 @@ class Game {
     document.getElementById("btn-max-dec").addEventListener("click", () => this.adjustSelectedGate("max", -1));
     document.getElementById("btn-max-inc").addEventListener("click", () => this.adjustSelectedGate("max", 1));
     document.getElementById("btn-rewet").addEventListener("click", () => this.rewetSelectedGate());
+    this.btnPause.addEventListener("click", () => this.togglePause());
+  }
+
+  togglePause() {
+    if (this.state === "playing") {
+      this.state = "paused";
+    } else if (this.state === "paused") {
+      this.state = "playing";
+      this.lastTimestamp = performance.now();
+    } else {
+      return;
+    }
+    this.updateHUD();
   }
 
   startNewGame() {
@@ -1563,7 +1584,9 @@ class Game {
     // Clamp dt so tab switching does not cause huge jumps
     const dt = Math.min(rawDt, 0.05);
 
-    this.updateAmbient(dt);
+    if (this.state !== "paused") {
+      this.updateAmbient(dt);
+    }
     if (this.state === "playing") {
       this.updatePlaying(dt);
     }
@@ -1714,6 +1737,22 @@ class Game {
     this.elLevel.textContent = String(this.level);
     this.elTime.textContent = `${Math.ceil(this.timeLeft)}s`;
 
+    const paused = this.state === "paused";
+    const canUseControls = this.state === "playing";
+    if (this.btnPause) {
+      this.btnPause.textContent = paused ? "▶ Resume" : "⏸ Pause";
+      this.btnPause.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
+      this.btnPause.setAttribute("aria-pressed", String(paused));
+      this.btnPause.disabled = this.state !== "playing" && !paused;
+    }
+    this.elGatePills.querySelectorAll("button").forEach((button) => {
+      button.disabled = !canUseControls;
+    });
+    ["btn-min-dec", "btn-min-inc", "btn-max-dec", "btn-max-inc", "btn-rewet"].forEach((id) => {
+      const button = document.getElementById(id);
+      if (button) button.disabled = !canUseControls;
+    });
+
     const noisePct = Math.round(this.noiseMeter.level);
     this.elNoiseText.textContent = `${noisePct}%`;
     this.elNoiseFill.style.width = `${noisePct}%`;
@@ -1812,6 +1851,21 @@ class Game {
 
     if (this.level === 2 || this.level === 3) {
       this.drawWorkshopExit(ctx);
+    }
+
+    if (this.state === "paused") {
+      ctx.save();
+      ctx.fillStyle = "rgba(35, 25, 19, 0.72)";
+      ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#f4ede0";
+      ctx.font = "bold 38px Georgia, serif";
+      ctx.fillText("WORKSHOP PAUSED", LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 18);
+      ctx.fillStyle = "#ecc774";
+      ctx.font = "bold 17px sans-serif";
+      ctx.fillText("Press P, Escape, or Resume to continue", LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 28);
+      ctx.restore();
     }
   }
 
