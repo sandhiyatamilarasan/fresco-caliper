@@ -173,7 +173,7 @@
         <div class="stat"><span>Shift</span><strong id="level">1</strong></div>
         <div class="stat"><span>Score</span><strong id="score">0</strong></div>
         <div class="stat"><span>Best</span><strong id="best">0</strong></div>
-        <div class="stat"><span>Time</span><strong id="time">100s</strong></div>
+        <div class="stat"><span>Time</span><strong id="time">60s</strong></div>
         <div class="stat"><span>Parts</span><strong id="parts">0 / 8</strong></div>
         <div class="stat alert"><span>Sentry alert</span><strong id="alerts">0</strong></div>
       </div>
@@ -215,9 +215,9 @@
     (() => {
       const W = 960, H = 540;
       const LEVELS = {
-        1: { parts: 8, time: 100, tolerance: 3, dryTime: 1, hearingRadius: 95, quickWindow: .8, noise: 7, alertDuration: 4, chaseMultiplier: 1.15,
+        1: { parts: 8, time: 60, tolerance: 3, dryTime: 1, hearingRadius: 95, quickWindow: .8, noise: 7, alertDuration: 4, chaseMultiplier: 1.15,
           sentries: [{ x: 300, direction: 1, speed: 48 }] },
-        2: { parts: 10, time: 90, tolerance: 2, dryTime: 1.25, hearingRadius: 150, quickWindow: 1.5, noise: 10, alertDuration: 4.5, chaseMultiplier: 1.3,
+        2: { parts: 10, time: 50, tolerance: 2, dryTime: 1.25, hearingRadius: 150, quickWindow: 1.5, noise: 10, alertDuration: 4.5, chaseMultiplier: 1.3,
           sentries: [{ x: 310, direction: 1, speed: 65 }, { x: 700, direction: -1, speed: 70 }] },
         3: { parts: 12, time: 80, tolerance: 2, dryTime: 1.5, hearingRadius: 180, quickWindow: 2.2, noise: 12, alertDuration: 4.8, chaseMultiplier: 1.42,
           sentries: [{ x: 300, direction: 1, speed: 82 }, { x: 670, direction: -1, speed: 90 }] },
