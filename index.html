@@ -1,381 +1,575 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Fresco Caliper — Renaissance Mosaic Workshop</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eee4d0">
+  <title>Fresco Caliper — Shift 3: Mosaic Rush</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3ead8;
+      --paper-light: #fbf6eb;
+      --ink: #33251b;
+      --muted: #766454;
+      --red: #a63f32;
+      --red-dark: #70291f;
+      --gold: #c09243;
+      --green: #567963;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 22px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(255,255,255,.82), transparent 34%),
+        radial-gradient(ellipse at 84% 90%, rgba(195,160,103,.18), transparent 38%),
+        #e7dcc6;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .game-shell { width: min(1120px, 100%); margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      padding: 10px 16px;
+      border: 2px solid #6f4a32;
+      background: rgba(251,246,235,.88);
+      box-shadow: 0 5px 16px rgba(45,31,20,.14);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .crest {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      color: #fff4dc;
+      background: var(--red);
+      font-size: 22px;
+    }
+    h1 { margin: 0; font-size: clamp(20px, 3vw, 27px); }
+    .subtitle { margin: 3px 0 0; color: var(--muted); font: 11px/1.2 system-ui, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+    .hud { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .stat {
+      min-width: 77px;
+      padding: 5px 10px;
+      border: 1px solid rgba(91,62,40,.28);
+      background: rgba(255,255,255,.48);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font: 10px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .stat strong { font-size: 17px; }
+    .stat.alert strong { color: var(--red); }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      border: 4px solid var(--red);
+      background: #e9ddc7;
+      box-shadow: 0 12px 30px rgba(40,26,16,.25), inset 0 0 0 2px #dfc79e;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(43,29,20,.66);
+      backdrop-filter: blur(2px);
+    }
+    .overlay[hidden] { display: none; }
+    .card {
+      width: min(540px, 100%);
+      max-height: 100%;
+      overflow: auto;
+      padding: clamp(18px, 4vw, 30px);
+      border: 3px solid var(--red);
+      outline: 1px solid rgba(192,146,67,.7);
+      outline-offset: -8px;
+      background:
+        linear-gradient(135deg, transparent 24%, rgba(192,146,67,.08) 25%, transparent 26%) 0 0 / 26px 26px,
+        linear-gradient(45deg, transparent 24%, rgba(166,63,50,.055) 25%, transparent 26%) 13px 13px / 26px 26px,
+        var(--paper-light);
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,.32);
+    }
+    .eyebrow { margin: 0 0 7px; color: var(--red); font: 700 11px system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+    .card h2 { margin: 0 0 10px; font-size: clamp(27px, 5vw, 38px); line-height: 1.05; }
+    .lead { max-width: 440px; margin: 0 auto 16px; font-size: 15px; line-height: 1.5; }
+    .instructions { margin: 0 0 17px; padding: 12px 16px 12px 34px; border: 1px solid rgba(83,58,39,.2); background: rgba(255,255,255,.52); text-align: left; font: 13px/1.55 system-ui, sans-serif; }
+    .instructions li + li { margin-top: 5px; }
+    .summary { display: flex; justify-content: center; gap: 10px; margin: 14px 0 18px; }
+    .summary div { min-width: 105px; padding: 8px 12px; border: 1px solid rgba(83,58,39,.2); background: rgba(255,255,255,.55); }
+    .summary span { display: block; color: var(--muted); font: 10px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .summary strong { font-size: 20px; }
+    button {
+      min-height: 42px;
+      border: 2px solid #592d20;
+      border-radius: 3px;
+      padding: 9px 18px;
+      color: #fff8e9;
+      background: linear-gradient(#b65343, #8f3528);
+      font: 700 14px Georgia, serif;
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(53,30,20,.18);
+    }
+    button:hover { filter: brightness(1.08); }
+    button:focus-visible, input:focus-visible { outline: 3px solid #d59d3c; outline-offset: 3px; }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) auto auto;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border: 2px solid #6f4a32;
+      background: rgba(251,246,235,.9);
+      box-shadow: 0 4px 14px rgba(45,31,20,.12);
+    }
+    .width-control { display: grid; grid-template-columns: auto minmax(80px,1fr) auto; align-items: center; gap: 11px; }
+    .width-control label, .width-readout { font: 700 12px system-ui, sans-serif; white-space: nowrap; }
+    .width-readout { min-width: 54px; color: var(--red-dark); text-align: right; }
+    input[type="range"] { width: 100%; accent-color: var(--red); cursor: ew-resize; }
+    .control-hint { grid-column: 1 / -1; margin: -4px 0 0; color: var(--muted); font: 12px/1.4 system-ui, sans-serif; text-align: center; }
+    .space-button { min-width: 150px; }
+    .pause-button { color: var(--ink); background: #e4c78f; border-color: #77562d; }
+
+    @media (max-width: 700px) {
+      body { padding: 10px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .hud { width: 100%; justify-content: flex-start; }
+      .stat { min-width: 66px; flex: 1; }
+      .controls { grid-template-columns: 1fr 1fr; }
+      .width-control { grid-column: 1 / -1; }
+      .space-button, .pause-button { width: 100%; }
+      .control-hint { grid-column: 1 / -1; }
+      .stage { min-height: 230px; }
+      .instructions { font-size: 12px; }
+    }
+  </style>
 </head>
 <body>
-  <div class="workshop-shell">
-    <!-- Top HUD Bar -->
-    <header class="hud" aria-label="Game status">
-      <div class="hud-brand">
-        <span class="brand-crest" aria-hidden="true">❖</span>
-        <div>
-          <h1>Fresco Caliper</h1>
-          <p class="subtitle" id="hud-subtitle">Dome Scaffold Workshop</p>
-        </div>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="crest" aria-hidden="true">❖</span>
+        <div><h1>Fresco Caliper</h1><p class="subtitle">Renaissance Mosaic Workshop</p></div>
       </div>
-
-      <div class="hud-stats">
-        <div class="stat-card">
-          <span class="stat-label">Score</span>
-          <span class="stat-value" id="hud-score">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Best</span>
-          <span class="stat-value" id="hud-high-score">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Level</span>
-          <span class="stat-value" id="hud-level">1</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Time</span>
-          <span class="stat-value" id="hud-time">90s</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Parts Left</span>
-          <span class="stat-value" id="hud-parts-left">0</span>
-        </div>
-      </div>
-
-      <div class="hud-meters">
-        <div class="noise-box">
-          <div class="noise-header">
-            <span class="stat-label">Noise Meter</span>
-            <span class="noise-percent" id="hud-noise-text">0%</span>
-          </div>
-          <div class="noise-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="noise-bar-wrap">
-            <div class="noise-fill" id="hud-noise-fill"></div>
-          </div>
-        </div>
-
-        <div class="gate-info-card" id="hud-gate-card">
-          <span class="stat-label">Selected Gate</span>
-          <span class="gate-info-value" id="hud-gate-info">Click a gate</span>
-        </div>
-
-        <div class="gate-info-card queue-preview" id="queue-preview" hidden aria-live="polite">
-          <span class="stat-label" id="queue-preview-label">Next 2 Parts</span>
-          <span class="gate-info-value queue-preview-value" id="queue-preview-value">—</span>
-        </div>
-
-        <button type="button" class="icon-btn" id="btn-sound" title="Toggle workshop sound" aria-label="Toggle sound">
-          🔊
-        </button>
-        <button type="button" class="help-btn" id="btn-help" aria-haspopup="dialog" aria-controls="keyboard-help">
-          Help
-        </button>
+      <div class="hud" aria-label="Shift status">
+        <div class="stat"><span>Shift</span><strong>3</strong></div>
+        <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+        <div class="stat"><span>Best</span><strong id="best">0</strong></div>
+        <div class="stat"><span>Time</span><strong id="time">80s</strong></div>
+        <div class="stat"><span>Parts</span><strong id="parts">0 / 12</strong></div>
+        <div class="stat alert"><span>Sentry alert</span><strong id="alerts">0</strong></div>
       </div>
     </header>
 
-    <!-- Main Canvas Stage + Overlays -->
-    <main class="stage-container">
-      <canvas id="game-canvas" width="960" height="540" aria-label="Fresco Caliper game canvas"></canvas>
-
-      <dialog class="help-dialog" id="keyboard-help" aria-labelledby="keyboard-help-title">
-        <div class="parchment-card">
-          <div class="card-ornament">✦ FIELD MANUAL ✦</div>
-          <h2 id="keyboard-help-title">Keyboard Controls</h2>
-          <ul class="how-to-list">
-            <li><strong>↑ / ↓:</strong> Increase / decrease the selected gate's minimum width.</li>
-            <li><strong>← / →:</strong> Decrease / increase the selected gate's maximum width.</li>
-            <li><strong>1–4:</strong> Select a gate.</li>
-            <li><strong>R:</strong> Re-wet the selected gate (costs 3 points and makes noise).</li>
-            <li><strong>P / Escape:</strong> Pause or resume the game.</li>
+    <section class="stage" aria-label="Mosaic workshop playfield">
+      <canvas id="game" width="960" height="540" role="img" aria-label="Canvas game: adjust the mosaic caliper, avoid sentries, and reach the exit"></canvas>
+      <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+        <div class="card">
+          <p class="eyebrow" id="overlay-eyebrow">✦ Master Scaffold Challenge ✦</p>
+          <h2 id="overlay-title">Shift 3: Mosaic Rush</h2>
+          <p class="lead" id="overlay-lead">Measure each incoming mosaic, set the caliper within two units, and sort all twelve pieces before the shift ends.</p>
+          <ul class="instructions" id="instructions">
+            <li><strong>Adjust:</strong> Left / Right arrows or the width slider. Each adjustment makes noise and dries the plaster for 1.5 seconds.</li>
+            <li><strong>Sort:</strong> Press Space when the caliper is within ±2 units of the mosaic width.</li>
+            <li><strong>Stay quiet:</strong> A wrong or hurried adjustment alerts nearby sentries. An alert costs 15 points; being caught ends the shift.</li>
+            <li><strong>Escape:</strong> After sorting every piece, click the lit exit before the 80-second timer runs out.</li>
           </ul>
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-primary" id="btn-help-close">Close</button>
-          </div>
+          <div class="summary" id="summary" hidden></div>
+          <button type="button" id="primary">Begin Shift</button>
         </div>
-      </dialog>
-
-      <!-- Start Screen Overlay -->
-      <section class="overlay" id="screen-start" aria-labelledby="start-title">
-        <div class="parchment-card">
-          <div class="card-ornament">✦ RENAISSANCE WORKSHOP ✦</div>
-          <h2 id="start-title">Fresco Caliper</h2>
-          <p class="lead">
-            Sort glazed mosaic tiles along the dome scaffold before the lime plaster hardens — without alerting the patrolling sentries!
-          </p>
-
-          <ul class="how-to-list">
-            <li><strong>Select a Gate:</strong> Click any caliper gate (or press <code>1</code>–<code>4</code>).</li>
-            <li><strong>Calibrate Width:</strong> Use <code>↑ / ↓</code> for Min mm and <code>← / →</code> for Max mm (or the buttons below).</li>
-            <li><strong>Watch the Sentries:</strong> Adjusting near a sentry spikes the <em>Noise Meter</em>. At 100%, you are caught!</li>
-            <li><strong>Wet Plaster:</strong> Gates dry out in ~15s and lock. Press <code>R</code> to re-wet (costs 3 pts &amp; makes extra noise).</li>
-            <li><strong>Scoring:</strong> Correct bin <strong>+10</strong> · Wrong bin <strong>-5</strong> · Reject bin <strong>-2</strong>.</li>
-          </ul>
-
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-primary" id="btn-start">Begin Shift</button>
-            <button type="button" class="btn btn-secondary level3-unlock-btn" id="btn-level3-unlocked" hidden>Level 3 Unlocked</button>
-            <button type="button" class="btn btn-secondary level4-unlock-btn" id="btn-level4-unlocked" hidden>Level 4 Unlocked</button>
-            <button type="button" class="btn btn-secondary level5-unlock-btn" id="btn-level5-unlocked" hidden>Level 5 Unlocked</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Level Complete Overlay -->
-      <section class="overlay hidden" id="screen-level-complete" aria-labelledby="complete-title">
-        <div class="parchment-card">
-          <div class="card-ornament">✦ SHIFT COMPLETE ✦</div>
-          <h2 id="complete-title">Dome Section Finished!</h2>
-          <p class="lead" id="complete-summary">The master mason approves your sorting.</p>
-          <div class="summary-grid">
-            <div class="summary-item">
-              <span>Total Score</span>
-              <strong id="complete-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>High Score</span>
-              <strong id="complete-high-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>Tiles Sorted</span>
-              <strong id="complete-sorted">0</strong>
-            </div>
-          </div>
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-secondary" id="btn-complete-restart">Restart</button>
-            <button type="button" class="btn btn-primary" id="btn-next-level">Next Level</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Level 2 Workshop Completion Overlay -->
-      <section class="overlay hidden" id="screen-level2-complete" aria-labelledby="level2-complete-title">
-        <div class="parchment-card">
-          <div class="card-ornament">✦ DOME WORKSHOP COMPLETE ✦</div>
-          <h2 id="level2-complete-title">The Dome Mosaic Is Set!</h2>
-          <p class="lead" id="level2-complete-summary">Every mosaic is calibrated, sorted, and safely carried through the workshop exit.</p>
-          <div class="summary-grid">
-            <div class="summary-item">
-              <span>Total Score</span>
-              <strong id="level2-complete-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>Parts Sorted</span>
-              <strong id="level2-complete-sorted">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>Time Left</span>
-              <strong id="level2-complete-time">0s</strong>
-            </div>
-          </div>
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-secondary" id="btn-level2-replay">Replay Level 2</button>
-            <button type="button" class="btn btn-primary" id="btn-level3-next">Begin Level 3</button>
-            <button type="button" class="btn btn-primary" id="btn-level2-title">Return to Title</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Level 3 Instructions -->
-      <section class="overlay hidden" id="screen-level3-instructions" aria-labelledby="level3-instructions-title">
-        <div class="parchment-card">
-          <div class="card-ornament">✦ MASTER SCAFFOLD CHALLENGE ✦</div>
-          <h2 id="level3-instructions-title">Level 3: The Upper Dome</h2>
-          <p class="lead">Calibrate twelve edge-width mosaics, then reach the exit before the master shift ends.</p>
-          <ul class="how-to-list">
-            <li><strong>Plan ahead:</strong> The HUD previews the next two mosaic widths.</li>
-            <li><strong>Watch the plaster cycle:</strong> Each gate is <em>WET and adjustable for 9 seconds</em>. It then becomes <em>DRY and locked for 4 seconds</em>, then automatically turns wet again. Press <code>R</code> to re-wet the selected gate early; this costs 3 points and makes noise, even if you cannot re-wet while it is locked.</li>
-            <li><strong>Watch both sentries:</strong> Two faster guards patrol opposite directions. The colored hearing areas show their range: adjustments inside a sentry's area add loud noise, while distant adjustments add only quiet noise. A full Noise Meter ends the shift.</li>
-            <li><strong>Calibrate carefully:</strong> Calibrate or re-wet gates only while the plaster is wet, and work on gates outside both sentries' hearing areas whenever possible.</li>
-            <li><strong>Win:</strong> Sort all 12 parts correctly and click the glowing exit. Time out or reach 100% noise to lose.</li>
-          </ul>
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-secondary" id="btn-level3-back">Back</button>
-            <button type="button" class="btn btn-primary" id="btn-level3-start">Begin Level 3</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Level 3 Completion -->
-      <section class="overlay hidden" id="screen-level3-complete" aria-labelledby="level3-complete-title">
-        <div class="parchment-card">
-          <div class="card-ornament">✦ MASTER MOSAIC COMPLETE ✦</div>
-          <h2 id="level3-complete-title">The Upper Dome Is Calibrated!</h2>
-          <p class="lead">Every edge-width mosaic is sorted and the master scaffold exit is reached.</p>
-          <div class="summary-grid">
-            <div class="summary-item">
-              <span>Total Score</span>
-              <strong id="level3-complete-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>High Score</span>
-              <strong id="level3-complete-high-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>Parts Sorted</span>
-              <strong id="level3-complete-sorted">0</strong>
-            </div>
-          </div>
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-secondary" id="btn-level3-replay">Replay Level 3</button>
-            <button type="button" class="btn btn-primary" id="btn-level4-next">Begin Level 4</button>
-            <button type="button" class="btn btn-primary" id="btn-level3-title">Return to Title</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Level 4 Instructions -->
-      <section class="overlay hidden" id="screen-level4-instructions" aria-labelledby="level4-instructions-title">
-        <div class="parchment-card">
-          <div class="card-ornament">✦ CUPOLA MASTER CHALLENGE ✦</div>
-          <h2 id="level4-instructions-title">Level 4: The Lantern Crown</h2>
-          <p class="lead">Calibrate sixteen ultra-fine mosaics and reach the exit before the master shift ends.</p>
-          <ul class="how-to-list">
-            <li><strong>Set exact widths:</strong> The four gates each accept one width: 8, 9, 10, or 11 mm.</li>
-            <li><strong>Work quickly:</strong> Parts move faster, and each gate still cycles through 9 seconds wet and 4 seconds locked.</li>
-            <li><strong>Plan ahead:</strong> The HUD previews the next two mosaic widths.</li>
-            <li><strong>Win:</strong> Sort all 16 parts correctly and click the glowing exit. Time out or reach 100% noise to lose.</li>
-          </ul>
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-secondary" id="btn-level4-back">Back</button>
-            <button type="button" class="btn btn-primary" id="btn-level4-start">Begin Level 4</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Level 4 Completion -->
-      <section class="overlay hidden" id="screen-level4-complete" aria-labelledby="level4-complete-title">
-        <div class="parchment-card">
-          <div class="card-ornament">✦ LANTERN CROWN COMPLETE ✦</div>
-          <h2 id="level4-complete-title">The Lantern Crown Is Calibrated!</h2>
-          <p class="lead">Every ultra-fine mosaic is sorted and the master scaffold exit is reached.</p>
-          <div class="summary-grid">
-            <div class="summary-item">
-              <span>Total Score</span>
-              <strong id="level4-complete-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>High Score</span>
-              <strong id="level4-complete-high-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>Parts Sorted</span>
-              <strong id="level4-complete-sorted">0</strong>
-            </div>
-          </div>
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-secondary" id="btn-level4-replay">Replay Level 4</button>
-            <button type="button" class="btn btn-primary" id="btn-level5-next">Begin Level 5</button>
-            <button type="button" class="btn btn-primary" id="btn-level4-title">Return to Title</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Level 5 Instructions -->
-      <section class="overlay hidden" id="screen-level5-instructions" aria-labelledby="level5-instructions-title">
-        <div class="parchment-card">
-          <div class="card-ornament">✦ FINAL CUPOLA CHALLENGE ✦</div>
-          <h2 id="level5-instructions-title">Level 5: The Master's Crown</h2>
-          <p class="lead">The final shift sends twenty mosaics through four exact-width gates.</p>
-          <ul class="how-to-list">
-            <li><strong>Set exact widths:</strong> The gates accept 8, 9, 10, or 11 mm.</li>
-            <li><strong>Work faster:</strong> Parts move faster, and you must sort 20 parts before time runs out.</li>
-            <li><strong>Mind the plaster:</strong> Gates stay wet for 7 seconds, then lock for 5 seconds before cycling wet again.</li>
-            <li><strong>Win the workshop:</strong> Sort every part, keep noise below 100%, and click the glowing exit.</li>
-          </ul>
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-secondary" id="btn-level5-back">Back</button>
-            <button type="button" class="btn btn-primary" id="btn-level5-start">Begin Final Level</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Final Win -->
-      <section class="overlay hidden" id="screen-final-win" aria-labelledby="final-win-title">
-        <div class="parchment-card">
-          <div class="card-ornament">✦ THE DOME IS COMPLETE ✦</div>
-          <h2 id="final-win-title">You Are the Master of the Dome!</h2>
-          <p class="lead">Every mosaic is calibrated, every sentry outwitted, and the final crown is complete.</p>
-          <div class="summary-grid">
-            <div class="summary-item">
-              <span>Total Score</span>
-              <strong id="final-win-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>High Score</span>
-              <strong id="final-win-high-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>Parts Sorted</span>
-              <strong id="final-win-sorted">0</strong>
-            </div>
-          </div>
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-secondary" id="btn-final-win-replay">Replay Level 5</button>
-            <button type="button" class="btn btn-primary" id="btn-final-win-title">Return to Title</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Game Over Overlay -->
-      <section class="overlay hidden" id="screen-game-over" aria-labelledby="gameover-title">
-        <div class="parchment-card parchment-alert">
-          <div class="card-ornament" id="gameover-ornament">✦ ALARM RAISED ✦</div>
-          <h2 id="gameover-title">The sentries heard you!</h2>
-          <p class="lead" id="gameover-reason">Noise reached 100% on the scaffold walkway.</p>
-          <div class="summary-grid">
-            <div class="summary-item">
-              <span>Final Score</span>
-              <strong id="gameover-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>High Score</span>
-              <strong id="gameover-high-score">0</strong>
-            </div>
-            <div class="summary-item">
-              <span>Level Reached</span>
-              <strong id="gameover-level">1</strong>
-            </div>
-          </div>
-          <div class="overlay-actions">
-            <button type="button" class="btn btn-primary" id="btn-restart">Restart Shift</button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- On-Screen Controls (Mobile-friendly & Mouse-accessible) -->
-    <section class="controls-bar" aria-label="Caliper controls">
-      <div class="gate-pills" id="gate-pills" aria-label="Select gate">
-        <!-- Populated dynamically for 3 or 4 gates -->
-      </div>
-
-      <div class="adjust-groups">
-        <div class="adjust-group">
-          <span class="adjust-label">Min (↑/↓)</span>
-          <div class="adjust-buttons">
-            <button type="button" class="ctrl-btn" id="btn-min-dec" aria-label="Decrease minimum width">−</button>
-            <span class="adjust-readout" id="ctrl-min-val">--</span>
-            <button type="button" class="ctrl-btn" id="btn-min-inc" aria-label="Increase minimum width">+</button>
-          </div>
-        </div>
-
-        <div class="adjust-group">
-          <span class="adjust-label">Max (←/→)</span>
-          <div class="adjust-buttons">
-            <button type="button" class="ctrl-btn" id="btn-max-dec" aria-label="Decrease maximum width">−</button>
-            <span class="adjust-readout" id="ctrl-max-val">--</span>
-            <button type="button" class="ctrl-btn" id="btn-max-inc" aria-label="Increase maximum width">+</button>
-          </div>
-        </div>
-
-        <button type="button" class="rewet-btn" id="btn-rewet" title="Re-wet plaster (R) — costs 3 pts">
-          💧 Re-wet (R)
-        </button>
-        <button type="button" class="pause-btn" id="btn-pause" aria-label="Pause game" aria-pressed="false">
-          ⏸ Pause
-        </button>
       </div>
     </section>
-  </div>
 
-  <script src="game.js"></script>
+    <section class="controls" aria-label="Caliper controls">
+      <div class="width-control">
+        <label for="width">Caliper width</label>
+        <input id="width" type="range" min="8" max="20" step="1" value="14" aria-label="Caliper width, 8 to 20 units">
+        <output class="width-readout" id="width-value" for="width">14 units</output>
+      </div>
+      <button class="space-button" type="button" id="lock">Lock Mosaic (Space)</button>
+      <button class="pause-button" type="button" id="pause">Pause</button>
+      <p class="control-hint" id="hint">Arrows or slider adjust the caliper · Space sorts · Click the exit when all 12 are done</p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+    (() => {
+      const W = 960, H = 540;
+      const TOTAL = 12, TOLERANCE = 2, SHIFT_TIME = 80, DRY_TIME = 1.5;
+      const SCORE_KEY = "fresco-caliper-mosaic-rush-best";
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const $ = (id) => document.getElementById(id);
+      const ui = {
+        overlay: $("overlay"), title: $("overlay-title"), eyebrow: $("overlay-eyebrow"),
+        lead: $("overlay-lead"), instructions: $("instructions"), summary: $("summary"),
+        primary: $("primary"), score: $("score"), best: $("best"), time: $("time"),
+        parts: $("parts"), alerts: $("alerts"), width: $("width"), widthValue: $("width-value"),
+        lock: $("lock"), pause: $("pause"), hint: $("hint")
+      };
+      const mosaics = [10, 16, 13, 19, 11, 15, 18, 12, 17, 14, 20, 9];
+      let state = "title";
+      let score = 0, best = readBest(), timeLeft = SHIFT_TIME, sorted = 0;
+      let caliper = 14, dry = 0, noise = 0, alerts = 0, lastAdjustAt = -Infinity;
+      let currentTarget = mosaics[0], playerX = 112, exiting = false, exitProgress = 0;
+      let lastFrame = 0, elapsed = 0, message = "", messageTime = 0, particles = [];
+      let sentries = [];
+
+      function readBest() {
+        try { return Number(localStorage.getItem(SCORE_KEY)) || 0; }
+        catch (error) { console.warn("Could not read the saved high score.", error); return 0; }
+      }
+      function saveBest() {
+        if (score <= best) return;
+        best = score;
+        try { localStorage.setItem(SCORE_KEY, String(best)); }
+        catch (error) { console.warn("Could not save the high score.", error); }
+      }
+      function syncHud() {
+        ui.score.textContent = String(score);
+        ui.best.textContent = String(best);
+        ui.time.textContent = `${Math.ceil(timeLeft)}s`;
+        ui.parts.textContent = `${sorted} / ${TOTAL}`;
+        ui.alerts.textContent = String(alerts);
+        ui.width.value = String(caliper);
+        ui.widthValue.textContent = `${caliper} units`;
+        ui.lock.disabled = state !== "playing" || sorted >= TOTAL;
+        ui.pause.disabled = !["playing", "paused"].includes(state);
+        ui.pause.textContent = state === "paused" ? "Resume" : "Pause";
+      }
+      function setMessage(text, duration = 1.1) { message = text; messageTime = duration; }
+
+      function startShift() {
+        state = "playing";
+        score = 0; timeLeft = SHIFT_TIME; sorted = 0; caliper = 14;
+        currentTarget = mosaics[0]; dry = 0; noise = 0; alerts = 0;
+        lastAdjustAt = -Infinity; playerX = 112; exiting = false; exitProgress = 0;
+        sentries = [
+          { x: 390, home: 390, direction: 1, speed: 73, alert: 0, heard: false, phase: 0 },
+          { x: 690, home: 690, direction: -1, speed: 82, alert: 0, heard: false, phase: 2 }
+        ];
+        particles = [];
+        ui.overlay.hidden = true;
+        ui.hint.textContent = "Arrows or slider adjust the caliper · Space sorts · Click the exit when all 12 are done";
+        syncHud();
+      }
+      function showEnd(won, reason) {
+        if (state === "win" || state === "loss") return;
+        state = won ? "win" : "loss";
+        exiting = false;
+        if (won) {
+          score += Math.max(0, Math.floor(timeLeft)) * 2;
+          ui.eyebrow.textContent = "✦ Shift Complete ✦";
+          ui.title.textContent = "Shift 4 unlocked.";
+          ui.lead.textContent = "The workshop gets louder.";
+          ui.primary.textContent = "Play Again";
+        } else {
+          ui.eyebrow.textContent = "✦ Shift Over ✦";
+          ui.title.textContent = "Shift over";
+          ui.lead.textContent = reason;
+          ui.primary.textContent = "Restart Shift";
+        }
+        saveBest();
+        ui.instructions.hidden = true;
+        ui.summary.hidden = false;
+        ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>3</strong></div>`;
+        ui.overlay.hidden = false;
+        syncHud();
+      }
+      function showPause() {
+        if (state === "playing") {
+          state = "paused";
+          ui.eyebrow.textContent = "✦ Shift Paused ✦";
+          ui.title.textContent = "Take a breath";
+          ui.lead.textContent = "The sentries are waiting. Resume when you are ready.";
+          ui.instructions.hidden = true; ui.summary.hidden = true;
+          ui.primary.textContent = "Resume Shift"; ui.overlay.hidden = false;
+        } else if (state === "paused") {
+          state = "playing"; ui.overlay.hidden = true;
+        }
+        syncHud();
+      }
+      function alertSentries(reason) {
+        let fresh = false;
+        for (const guard of sentries) {
+          guard.alert = Math.max(guard.alert, 4.6);
+          if (!guard.heard) { fresh = true; guard.heard = true; }
+        }
+        if (fresh) {
+          alerts++;
+          score -= 15;
+          noise = Math.min(100, noise + (reason === "wrong" ? 27 : 20));
+          setMessage("SENTRIES ALERTED  -15", 1.5);
+          syncHud();
+        }
+      }
+      function adjust(delta, fromSlider = false) {
+        if (state !== "playing" || sorted >= TOTAL) return;
+        if (dry > 0) {
+          alertSentries("fast");
+          setMessage(`PLASTER DRYING  ${dry.toFixed(1)}s`, .8);
+          return;
+        }
+        const next = fromSlider ? Number(ui.width.value) : Math.max(8, Math.min(20, caliper + delta));
+        if (next === caliper) return;
+        caliper = next;
+        dry = DRY_TIME;
+        const quick = elapsed - lastAdjustAt < 2.0;
+        lastAdjustAt = elapsed;
+        noise = Math.min(100, noise + 11);
+        const wrong = Math.abs(caliper - currentTarget) > TOLERANCE;
+        const heardNearby = sentries.some((guard) => Math.abs(guard.x - 505) <= 165);
+        if (wrong || quick || heardNearby) alertSentries(quick ? "fast" : wrong ? "wrong" : "sound");
+        setMessage(quick ? "A hurried scrape rings out!" : "Lime plaster setting...", 1.0);
+        syncHud();
+      }
+      function lockPart() {
+        if (state !== "playing" || sorted >= TOTAL) return;
+        if (Math.abs(caliper - currentTarget) <= TOLERANCE) {
+          score += 10;
+          sorted++;
+          noise = Math.max(0, noise - 8);
+          setMessage("MOSAIC SET  +10", 1.0);
+          burst(200, 307, "#d5a548");
+          if (sorted < TOTAL) {
+            currentTarget = mosaics[sorted];
+            setMessage(`Next mosaic: ${currentTarget} units`, 1.2);
+          } else {
+            setMessage("ALL MOSAICS SORTED — REACH THE EXIT", 2);
+            ui.hint.textContent = "All mosaics sorted! Click the glowing exit at the far right of the walkway.";
+          }
+        } else {
+          setMessage("MISALIGNED — sentries heard the clatter", 1.2);
+          alertSentries("wrong");
+        }
+        syncHud();
+      }
+      function beginExit() {
+        if (state !== "playing" || sorted < TOTAL || exiting) return;
+        exiting = true; exitProgress = 0;
+        setMessage("Keep moving!", 1.2);
+      }
+      function burst(x, y, color) {
+        for (let i = 0; i < 13; i++) {
+          particles.push({ x, y, vx: (Math.random() - .5) * 100, vy: -30 - Math.random() * 85, life: .65 + Math.random() * .35, color });
+        }
+      }
+      function endAfterUpdate() {
+        if (timeLeft <= 0) { timeLeft = 0; showEnd(false, "Time ran out before you escaped the scaffold."); return true; }
+        return false;
+      }
+      function update(dt) {
+        elapsed += dt;
+        if (state !== "playing") return;
+        timeLeft -= dt;
+        if (endAfterUpdate()) return;
+        dry = Math.max(0, dry - dt);
+        noise = Math.max(0, noise - 6 * dt);
+        if (exiting) {
+          exitProgress += dt;
+          playerX = Math.min(870, playerX + 155 * dt);
+        }
+        for (const guard of sentries) {
+          guard.phase += dt * 2;
+          if (guard.alert > 0) {
+            guard.alert = Math.max(0, guard.alert - dt);
+            const targetX = exiting ? playerX : 505;
+            const speed = exiting ? guard.speed * 1.42 : guard.speed * 1.05;
+            guard.x += Math.sign(targetX - guard.x) * speed * dt;
+            if (guard.alert === 0) guard.heard = false;
+            if (exiting && Math.abs(guard.x - playerX) < 30) { showEnd(false, "A sentry caught you on the way to the exit."); return; }
+          } else {
+            guard.x += guard.direction * guard.speed * dt;
+            if (guard.x > 825 || guard.x < 130) guard.direction *= -1;
+            guard.x += Math.sin(guard.phase) * 3 * dt;
+          }
+        }
+        if (exiting && playerX >= 850) { showEnd(true, ""); return; }
+        for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; p.life -= dt; }
+        particles = particles.filter((p) => p.life > 0);
+        if (messageTime > 0) messageTime -= dt;
+        syncHud();
+      }
+
+      function roundedRect(x, y, w, h, r, fill, stroke) {
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+      }
+      function drawBackground() {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#eee5d3"); sky.addColorStop(.64, "#dfd0b6"); sky.addColorStop(1, "#c8ad83");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.save(); ctx.globalAlpha = .26;
+        for (let row = 0; row < 7; row++) {
+          for (let col = -1; col < 15; col++) {
+            const x = col * 78 + (row % 2) * 39, y = 44 + row * 53;
+            ctx.fillStyle = ["#ae7252", "#c49b58", "#79908a", "#b8aa85"][(row + col + 20) % 4];
+            ctx.fillRect(x, y, 72, 47);
+            ctx.strokeStyle = "rgba(89,62,42,.35)"; ctx.lineWidth = 2; ctx.strokeRect(x, y, 72, 47);
+          }
+        }
+        ctx.restore();
+        ctx.fillStyle = "rgba(72,49,32,.16)";
+        ctx.fillRect(0, 200, W, 9);
+        ctx.fillStyle = "#79583c"; ctx.fillRect(0, 270, W, 22);
+        ctx.fillStyle = "#a37b52"; ctx.fillRect(0, 270, W, 5);
+        ctx.strokeStyle = "rgba(49,31,20,.38)"; ctx.lineWidth = 3;
+        for (let x = 28; x < W; x += 95) {
+          ctx.beginPath(); ctx.moveTo(x, 270); ctx.lineTo(x, 243); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(20, 245); ctx.lineTo(940, 245); ctx.stroke();
+        ctx.fillStyle = "#593b28"; ctx.fillRect(0, 292, W, 11);
+        for (let x = 0; x < W; x += 66) {
+          ctx.fillStyle = x % 132 ? "#a77a4f" : "#b88e61"; ctx.fillRect(x, 303, 64, 18);
+          ctx.strokeStyle = "rgba(55,36,23,.32)"; ctx.strokeRect(x, 303, 64, 18);
+        }
+        ctx.fillStyle = "rgba(66,43,27,.25)"; ctx.fillRect(0, 322, W, 3);
+      }
+      function drawMosaic() {
+        if (sorted >= TOTAL) return;
+        const x = 190, y = 338, width = 32 + currentTarget * 4.2;
+        ctx.save();
+        ctx.shadowColor = "rgba(51,37,27,.25)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+        roundedRect(x, y, width, 40, 4, "#b95742", "#763c2e");
+        ctx.restore();
+        roundedRect(x + 5, y + 5, width - 10, 30, 2, "#c77b57", null);
+        ctx.fillStyle = "rgba(255,231,188,.6)";
+        for (let i = 1; i < 4; i++) { ctx.fillRect(x + i * width / 4, y + 7, 2, 26); }
+        ctx.fillStyle = "#38291e"; ctx.font = "bold 15px Georgia"; ctx.textAlign = "center";
+        ctx.fillText(`${currentTarget} units`, x + width / 2, y + 63);
+        ctx.textAlign = "left";
+      }
+      function drawCaliper() {
+        const centerX = 505, centerY = 405, jawWidth = 55 + (caliper - 8) * 8;
+        ctx.strokeStyle = "#6e442a"; ctx.lineWidth = 10; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(centerX - jawWidth / 2, 363); ctx.lineTo(centerX - jawWidth / 2, 424);
+        ctx.moveTo(centerX + jawWidth / 2, 363); ctx.lineTo(centerX + jawWidth / 2, 424);
+        ctx.moveTo(centerX - jawWidth / 2, 420); ctx.lineTo(centerX + jawWidth / 2, 420); ctx.stroke();
+        ctx.strokeStyle = "#d1a353"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(centerX - jawWidth / 2 + 5, 367); ctx.lineTo(centerX - jawWidth / 2 + 5, 415);
+        ctx.moveTo(centerX + jawWidth / 2 - 5, 367); ctx.lineTo(centerX + jawWidth / 2 - 5, 415); ctx.stroke();
+        ctx.fillStyle = "#593b28"; ctx.font = "12px system-ui"; ctx.textAlign = "center";
+        ctx.fillText(`CALIPER  ${caliper}`, centerX, 450); ctx.textAlign = "left";
+        if (dry > 0 && state === "playing") {
+          ctx.fillStyle = "rgba(166,63,50,.9)"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center";
+          ctx.fillText(`DRYING ${dry.toFixed(1)}s`, centerX, 472); ctx.textAlign = "left";
+        }
+      }
+      function drawGuard(guard, index) {
+        const x = guard.x, y = 232 + index * 3;
+        if (guard.alert > 0) {
+          ctx.fillStyle = "rgba(177,50,37,.11)";
+          ctx.beginPath(); ctx.arc(x, 260, 100, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.save(); ctx.translate(x, y);
+        ctx.fillStyle = guard.alert > 0 ? "#a13d30" : "#49616a";
+        ctx.beginPath(); ctx.arc(0, -13, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#d4b28a"; ctx.fillRect(-8, -4, 16, 21);
+        ctx.fillStyle = "#493327"; ctx.fillRect(-8, 17, 6, 12); ctx.fillRect(2, 17, 6, 12);
+        ctx.fillStyle = "#ddc386"; ctx.fillRect(-9, -17, 18, 5);
+        if (guard.alert > 0) {
+          ctx.fillStyle = "#a63f32"; ctx.font = "bold 18px Georgia"; ctx.textAlign = "center";
+          ctx.fillText("!", 0, -31);
+        }
+        ctx.restore();
+      }
+      function drawPlayer() {
+        ctx.save(); ctx.translate(playerX, 235);
+        ctx.fillStyle = "#b95742"; ctx.beginPath(); ctx.arc(0, -12, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#385d5b"; ctx.fillRect(-8, -3, 16, 24);
+        ctx.fillStyle = "#5b3928"; ctx.fillRect(-7, 21, 6, 11); ctx.fillRect(2, 21, 6, 11);
+        ctx.fillStyle = "#e0bd79"; ctx.fillRect(-10, -5, 20, 3);
+        ctx.restore();
+      }
+      function drawExit() {
+        const open = sorted === TOTAL;
+        ctx.save();
+        if (open) { ctx.shadowColor = "#e8c058"; ctx.shadowBlur = 24 + Math.sin(elapsed * 5) * 7; }
+        ctx.fillStyle = open ? "#d4b15d" : "#785843";
+        ctx.fillRect(870, 194, 54, 75);
+        ctx.fillStyle = open ? "#fbf0ca" : "#b99b6f";
+        ctx.fillRect(879, 203, 36, 66);
+        ctx.fillStyle = "#69452d"; ctx.fillRect(908, 235, 4, 4);
+        ctx.fillStyle = "#3e2d20"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "center";
+        ctx.fillText(open ? "EXIT" : "LOCKED", 897, 187);
+        ctx.restore();
+      }
+      function draw() {
+        drawBackground();
+        drawExit();
+        ctx.fillStyle = "rgba(46,34,24,.76)"; ctx.font = "bold 13px system-ui";
+        ctx.fillText("CENTRAL WALKWAY · SOUND CARRIES", 20, 226);
+        for (const guard of sentries) drawGuard(guard, sentries.indexOf(guard));
+        drawPlayer(); drawMosaic(); drawCaliper();
+        ctx.fillStyle = "rgba(55,38,25,.75)"; ctx.fillRect(24, 28, 180, 36);
+        ctx.fillStyle = "#fbf3e5"; ctx.font = "12px system-ui"; ctx.fillText("WORKSHOP NOISE", 34, 43);
+        ctx.fillStyle = "#7a6651"; ctx.fillRect(34, 50, 158, 7);
+        ctx.fillStyle = noise > 60 ? "#b84738" : "#c29a4e"; ctx.fillRect(34, 50, 158 * noise / 100, 7);
+        ctx.fillStyle = "#493526"; ctx.font = "bold 15px Georgia"; ctx.fillText(`${sorted} / ${TOTAL} MOSAICS`, 770, 40);
+        if (messageTime > 0 && message) {
+          ctx.fillStyle = "rgba(49,34,24,.88)"; roundedRect(270, 75, 420, 38, 8, ctx.fillStyle, null);
+          ctx.fillStyle = "#fff4df"; ctx.font = "bold 15px system-ui"; ctx.textAlign = "center"; ctx.fillText(message, 480, 100); ctx.textAlign = "left";
+        }
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (state === "paused") {
+          ctx.fillStyle = "rgba(35,25,18,.2)"; ctx.fillRect(0, 0, W, H);
+        }
+      }
+      function frame(now) {
+        const dt = Math.min(.05, lastFrame ? (now - lastFrame) / 1000 : 0);
+        lastFrame = now; update(dt); draw();
+        requestAnimationFrame(frame);
+      }
+      function canvasClick(event) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (event.clientX - rect.left) * W / rect.width;
+        const y = (event.clientY - rect.top) * H / rect.height;
+        if (sorted === TOTAL && x > 845 && y > 165 && y < 300) beginExit();
+      }
+
+      ui.primary.addEventListener("click", () => {
+        if (state === "paused") { showPause(); return; }
+        if (state === "title" || state === "win" || state === "loss") startShift();
+      });
+      ui.width.addEventListener("input", () => adjust(0, true));
+      ui.lock.addEventListener("click", lockPart);
+      ui.pause.addEventListener("click", showPause);
+      canvas.addEventListener("pointerdown", canvasClick);
+      window.addEventListener("keydown", (event) => {
+        if (event.code === "Space") { event.preventDefault(); lockPart(); }
+        else if (event.key === "ArrowLeft") { event.preventDefault(); adjust(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); adjust(1); }
+        else if (event.key.toLowerCase() === "p" || event.key === "Escape") showPause();
+      });
+
+      ui.best.textContent = String(best);
+      syncHud();
+      requestAnimationFrame(frame);
+    })();
+  </script>
 </body>
 </html>
