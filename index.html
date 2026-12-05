@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fresco Caliper — Renaissance Mosaic Workshop</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="workshop-shell">
+    <!-- Top HUD Bar -->
+    <header class="hud" aria-label="Game status">
+      <div class="hud-brand">
+        <span class="brand-crest" aria-hidden="true">❖</span>
+        <div>
+          <h1>Fresco Caliper</h1>
+          <p class="subtitle" id="hud-subtitle">Dome Scaffold Workshop</p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-card">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Best</span>
+          <span class="stat-value" id="hud-high-score">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Level</span>
+          <span class="stat-value" id="hud-level">1</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Time</span>
+          <span class="stat-value" id="hud-time">90s</span>
+        </div>
+      </div>
+
+      <div class="hud-meters">
+        <div class="noise-box">
+          <div class="noise-header">
+            <span class="stat-label">Noise Meter</span>
+            <span class="noise-percent" id="hud-noise-text">0%</span>
+          </div>
+          <div class="noise-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="noise-bar-wrap">
+            <div class="noise-fill" id="hud-noise-fill"></div>
+          </div>
+        </div>
+
+        <div class="gate-info-card" id="hud-gate-card">
+          <span class="stat-label">Selected Gate</span>
+          <span class="gate-info-value" id="hud-gate-info">Click a gate</span>
+        </div>
+
+        <button type="button" class="icon-btn" id="btn-sound" title="Toggle workshop sound" aria-label="Toggle sound">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage + Overlays -->
+    <main class="stage-container">
+      <canvas id="game-canvas" width="960" height="540" aria-label="Fresco Caliper game canvas"></canvas>
+
+      <!-- Start Screen Overlay -->
+      <section class="overlay" id="screen-start" aria-labelledby="start-title">
+        <div class="parchment-card">
+          <div class="card-ornament">✦ RENAISSANCE WORKSHOP ✦</div>
+          <h2 id="start-title">Fresco Caliper</h2>
+          <p class="lead">
+            Sort glazed mosaic tiles along the dome scaffold before the lime plaster hardens — without alerting the patrolling sentries!
+          </p>
+
+          <ul class="how-to-list">
+            <li><strong>Select a Gate:</strong> Click any caliper gate (or press <code>1</code>–<code>4</code>).</li>
+            <li><strong>Calibrate Width:</strong> Use <code>↑ / ↓</code> for Min mm and <code>← / →</code> for Max mm (or the buttons below).</li>
+            <li><strong>Watch the Sentries:</strong> Adjusting near a sentry spikes the <em>Noise Meter</em>. At 100%, you are caught!</li>
+            <li><strong>Wet Plaster:</strong> Gates dry out in ~15s and lock. Press <code>R</code> to re-wet (costs 3 pts &amp; makes extra noise).</li>
+            <li><strong>Scoring:</strong> Correct bin <strong>+10</strong> · Wrong bin <strong>-5</strong> · Reject bin <strong>-2</strong>.</li>
+          </ul>
+
+          <div class="overlay-actions">
+            <button type="button" class="btn btn-primary" id="btn-start">Begin Shift</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section class="overlay hidden" id="screen-level-complete" aria-labelledby="complete-title">
+        <div class="parchment-card">
+          <div class="card-ornament">✦ SHIFT COMPLETE ✦</div>
+          <h2 id="complete-title">Dome Section Finished!</h2>
+          <p class="lead" id="complete-summary">The master mason approves your sorting.</p>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span>Total Score</span>
+              <strong id="complete-score">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>High Score</span>
+              <strong id="complete-high-score">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>Tiles Sorted</span>
+              <strong id="complete-sorted">0</strong>
+            </div>
+          </div>
+          <div class="overlay-actions">
+            <button type="button" class="btn btn-secondary" id="btn-complete-restart">Restart</button>
+            <button type="button" class="btn btn-primary" id="btn-next-level">Next Level</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 2 Workshop Completion Overlay -->
+      <section class="overlay hidden" id="screen-level2-complete" aria-labelledby="level2-complete-title">
+        <div class="parchment-card">
+          <div class="card-ornament">✦ DOME WORKSHOP COMPLETE ✦</div>
+          <h2 id="level2-complete-title">The Dome Mosaic Is Set!</h2>
+          <p class="lead" id="level2-complete-summary">Every mosaic is calibrated, sorted, and safely carried through the workshop exit.</p>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span>Total Score</span>
+              <strong id="level2-complete-score">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>Parts Sorted</span>
+              <strong id="level2-complete-sorted">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>Time Left</span>
+              <strong id="level2-complete-time">0s</strong>
+            </div>
+          </div>
+          <div class="overlay-actions">
+            <button type="button" class="btn btn-secondary" id="btn-level2-replay">Replay Level 2</button>
+            <button type="button" class="btn btn-primary" id="btn-level2-title">Return to Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section class="overlay hidden" id="screen-game-over" aria-labelledby="gameover-title">
+        <div class="parchment-card parchment-alert">
+          <div class="card-ornament" id="gameover-ornament">✦ ALARM RAISED ✦</div>
+          <h2 id="gameover-title">The sentries heard you!</h2>
+          <p class="lead" id="gameover-reason">Noise reached 100% on the scaffold walkway.</p>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span>Final Score</span>
+              <strong id="gameover-score">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>High Score</span>
+              <strong id="gameover-high-score">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>Level Reached</span>
+              <strong id="gameover-level">1</strong>
+            </div>
+          </div>
+          <div class="overlay-actions">
+            <button type="button" class="btn btn-primary" id="btn-restart">Restart Shift</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- On-Screen Controls (Mobile-friendly & Mouse-accessible) -->
+    <section class="controls-bar" aria-label="Caliper controls">
+      <div class="gate-pills" id="gate-pills" aria-label="Select gate">
+        <!-- Populated dynamically for 3 or 4 gates -->
+      </div>
+
+      <div class="adjust-groups">
+        <div class="adjust-group">
+          <span class="adjust-label">Min (↑/↓)</span>
+          <div class="adjust-buttons">
+            <button type="button" class="ctrl-btn" id="btn-min-dec" aria-label="Decrease minimum width">−</button>
+            <span class="adjust-readout" id="ctrl-min-val">--</span>
+            <button type="button" class="ctrl-btn" id="btn-min-inc" aria-label="Increase minimum width">+</button>
+          </div>
+        </div>
+
+        <div class="adjust-group">
+          <span class="adjust-label">Max (←/→)</span>
+          <div class="adjust-buttons">
+            <button type="button" class="ctrl-btn" id="btn-max-dec" aria-label="Decrease maximum width">−</button>
+            <span class="adjust-readout" id="ctrl-max-val">--</span>
+            <button type="button" class="ctrl-btn" id="btn-max-inc" aria-label="Increase maximum width">+</button>
+          </div>
+        </div>
+
+        <button type="button" class="rewet-btn" id="btn-rewet" title="Re-wet plaster (R) — costs 3 pts">
+          💧 Re-wet (R)
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
