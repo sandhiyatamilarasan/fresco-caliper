@@ -1523,8 +1523,8 @@ class Game {
     this.tiles.push(new Tile(widthMm, this.tileSpeed));
   }
 
-  addFloatingText(x, y, text, color) {
-    this.floatingTexts.push({ x, y, text, color, life: 1.0 });
+  addFloatingText(x, y, text, color, isScore = false) {
+    this.floatingTexts.push({ x, y, text, color, life: 1.0, isScore });
   }
 
   triggerGameOver(message, isTimeout = false) {
@@ -1701,10 +1701,16 @@ class Game {
         if (destination) {
           const result = destination.receiveTile(tile);
           this.score += result.points;
+          this.addFloatingText(
+            destination.x,
+            destination.y - 54,
+            `${result.points > 0 ? "+" : ""}${result.points}`,
+            result.correct ? "#4f867a" : "#b53028",
+            true
+          );
           if (result.correct) {
             this.sortedCount += 1;
             this.sfx.sortGood();
-            this.addFloatingText(destination.x, destination.y - 54, "+10", "#4f867a");
             if (this.level === 2 && this.sortedCount >= this.level2TotalParts) {
               this.level2ExitReady = true;
               this.level2ExitTimer = 0;
@@ -1721,8 +1727,6 @@ class Game {
             }
           } else {
             this.sfx.sortBad();
-            const label = destination.isReject ? "-2 Reject" : "-5 Wrong";
-            this.addFloatingText(destination.x, destination.y - 54, label, "#b53028");
             if (this.level === 2) {
               this.level2PartQueue.push(tile.width);
             } else if (this.level === 3) {
@@ -1867,7 +1871,7 @@ class Game {
     for (const ft of this.floatingTexts) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, ft.life);
-      ctx.font = "bold 15px Georgia, serif";
+      ctx.font = `bold ${ft.isScore ? 13 : 15}px Georgia, serif`;
       ctx.textAlign = "center";
       ctx.fillStyle = "#f9f4eb";
       ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
