@@ -243,7 +243,7 @@
       let score = 0, levelStartScore = 0, best = readBest(), timeLeft = settings.time, sorted = 0;
       let caliper = 14, dry = 0, noise = 0, alerts = 0, lastAdjustAt = -Infinity;
       let currentTarget = MOSAIC_WIDTHS[0], playerX = 112, exiting = false, exitProgress = 0;
-      let transitionTime = 0;
+      let transitionTime = 0, pendingLevel = 0;
       let lastFrame = 0, elapsed = 0, message = "", messageTime = 0, particles = [];
       let sentries = [];
 
@@ -281,6 +281,7 @@
         settings = LEVELS[level];
         levelStartScore = score;
         state = "playing";
+        transitionTime = 0; pendingLevel = 0;
         timeLeft = settings.time; sorted = 0; caliper = 14;
         partWidths = MOSAIC_WIDTHS.slice(0, settings.parts);
         currentTarget = partWidths[0]; dry = 0; noise = 0; alerts = 0;
@@ -311,15 +312,15 @@
         ui.lead.textContent = reason;
         saveBest();
         ui.instructions.hidden = true;
-        ui.summary.hidden = false;
-        ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>${level}</strong></div>`;
-        ui.primary.hidden = false;
-        ui.primary.textContent = "Restart Shift";
+        ui.summary.hidden = true;
+        ui.primary.hidden = true;
+        ui.secondary.hidden = true;
+        transitionTime = 2;
         ui.overlay.hidden = false;
         syncHud();
       }
       function showTransition() {
-        if (state !== "playing") return;
+        if (state !== "playing" || sorted < settings.parts || timeLeft <= 0) return;
         score += Math.max(0, Math.floor(timeLeft)) * 2;
         saveBest();
         if (level === 4) {
@@ -330,8 +331,7 @@
           ui.instructions.hidden = true;
           ui.summary.hidden = false;
           ui.summary.innerHTML = `<div><span>Final score</span><strong>${score}</strong></div><div><span>High score</span><strong>${best}</strong></div><div><span>Level reached</span><strong>${level}</strong></div>`;
-          ui.primary.hidden = false;
-          ui.primary.textContent = "Restart Shift";
+          ui.primary.hidden = true;
           ui.secondary.hidden = true;
         } else if (level === LAST_LEVEL) {
           state = "win";
@@ -345,21 +345,14 @@
           ui.primary.textContent = "Play Again";
           ui.secondary.hidden = true;
         } else {
-          const nextLevel = level + 1;
+          pendingLevel = level + 1;
           state = "transition";
           ui.eyebrow.textContent = "✦ Shift Complete ✦";
-          if (nextLevel === LAST_LEVEL) {
-            ui.title.textContent = "Shift 4 unlocked.";
-            ui.lead.textContent = "The workshop gets louder.";
-          } else {
-            ui.title.textContent = `Shift ${nextLevel} unlocked.`;
-            ui.lead.textContent = nextLevel === 2 ? "The sentry patrol begins." : "The upper dome awaits.";
-          }
-          level = nextLevel;
+          ui.title.textContent = `Shift ${level} complete`;
+          ui.lead.textContent = "The next shift is ready.";
           ui.instructions.hidden = true;
           ui.summary.hidden = true;
-          ui.primary.hidden = false;
-          ui.primary.textContent = "Next Level";
+          ui.primary.hidden = true;
           ui.secondary.hidden = true;
           transitionTime = 2;
         }
@@ -455,9 +448,12 @@
       }
       function update(dt) {
         elapsed += dt;
-        if (state === "transition") {
+        if (state === "transition" || state === "loss") {
           transitionTime -= dt;
-          if (transitionTime <= 0) loadLevel(level);
+          if (transitionTime <= 0) {
+            if (state === "transition") loadLevel(pendingLevel);
+            else restartCurrentLevel();
+          }
           return;
         }
         if (state !== "playing") return;
@@ -635,8 +631,6 @@
       ui.primary.addEventListener("click", () => {
         if (state === "paused") { showPause(); return; }
         if (state === "title" || state === "win") startRun();
-        else if (state === "complete" || state === "loss") restartCurrentLevel();
-        else if (state === "transition") loadLevel(level);
       });
       ui.secondary.addEventListener("click", () => {
         if (state !== "complete") return;
